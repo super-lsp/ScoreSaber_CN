@@ -19,7 +19,7 @@ namespace ScoreSaber.UI.ViewControllers {
 			_playerService = playerService;
 			_mainFlowCoordinator = mainFlowCoordinator;
 			_scoreSaberFlowCoordinator = scoreSaberFlowCoordinator;
-			_menuButton = new MenuButton("ScoreSaber", "View the ScoreSaber Global Leaderboards, team members & more!", new Action(this.PresentScoreSaberFlow), true);
+			_menuButton = new MenuButton("ScoreSaber 排行榜", "查看 ScoreSaber 全球排行榜、团队成员等！", new Action(this.PresentScoreSaberFlow), true);
 		}
 
 		public void Initialize() {

@@ -3,7 +3,7 @@
     <horizontal id="profile-top" bg="round-rect-panel" bg-color="#555EBC" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" anchor-pos-y="1" pref-width="90" size-delta-x="90">
       <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" spacing="2" child-align="MiddleCenter">
         <img id="profile-prefix-picture" preserve-aspect="true" pref-width="6" pref-height="6" hover-hint="dfgdfgdfgsaasdafvwevwev" />
-        <clickable-text id="player-name-text" text="Loading..." align="Center" anchor-pos-y="20" font-size="5" size-delta-y="6" size-delta-x="45" overflow-mode="Ellipsis" on-click="profile-url-click" hover-hint="Opens in browser" />
+        <clickable-text id="player-name-text" text="加载中…" align="Center" anchor-pos-y="20" font-size="5" size-delta-y="6" size-delta-x="45" overflow-mode="Ellipsis" on-click="profile-url-click" hover-hint="在浏览器中打开" />
       </horizontal>
     </horizontal>
     <horizontal active="~profile-set" pref-width="90" pref-height="40" spacing="2">
@@ -23,19 +23,19 @@
       <vertical pref-width="40" pref-height="45" pad="2">
         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" size-delta-x="50" size-delta-y="45" >
           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
-            <text text="Global Player Ranking" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+            <text text="全球玩家排名" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
             <text id="rank-text" text="#0" align="Left" size-delta-y="4" />
           </vertical>
           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
-            <text text="Performance Points" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+            <text text="表现点数（PP）" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
             <text id="pp-text" text="0pp" align="Left" size-delta-y="4" />
           </vertical>
           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
-            <text text="Average Ranked Accuracy" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+            <text text="排位谱面平均准确率" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
             <text id="ranked-acc-text" text="0%" align="Left" size-delta-y="4" />
           </vertical>
           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
-            <text text="Total Score" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+            <text text="总分" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
             <text id="total-score-text" text="0" align="Left" size-delta-y="4" />
           </vertical>
         </vertical>

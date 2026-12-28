@@ -82,7 +82,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
 
         private void GamePause_didResumeEvent() {
 
-            _mainImberPanelView.playPauseText = "PAUSE";
+            _mainImberPanelView.playPauseText = "暂停";
         }
 
         private void ImberSpecsReporter_DidReport(int fps, float leftSaberSpeed, float rightSaberSpeed) {
@@ -110,7 +110,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
             ((RectTransform)canvas.transform).sizeDelta = new Vector2(100f, 50f);
             CurvedCanvasSettings curvedCanvasSettings = _watermarkObject.AddComponent<CurvedCanvasSettings>();
             curvedCanvasSettings.SetRadius(0f);
-            CurvedTextMeshPro curvedTextMeshPro = (CurvedTextMeshPro)BeatSaberUI.CreateText((RectTransform)canvas.transform, "Double click left trigger to open Replay menu", new Vector2(0f, 0f));
+            CurvedTextMeshPro curvedTextMeshPro = (CurvedTextMeshPro)BeatSaberUI.CreateText((RectTransform)canvas.transform, "双击左扳机打开回放菜单", new Vector2(0f, 0f));
             curvedTextMeshPro.alignment = TMPro.TextAlignmentOptions.Center;
             curvedTextMeshPro.color = new Color(0.95f, 0.95f, 0.95f);
         }
@@ -147,8 +147,8 @@ namespace ScoreSaber.Core.ReplaySystem.UI
             _imberScrubber.loopMode = !_imberScrubber.loopMode;
 
             const string oddLoopID = "76561198114011987";
-            string unloopText = "playerID" == oddLoopID || "replayPlayerID" == oddLoopID ? "ODDLOOP" : "UNLOOP";
-            _mainImberPanelView.loopText = _imberScrubber.loopMode ? unloopText : "LOOP";
+            string unloopText = "playerID" == oddLoopID || "replayPlayerID" == oddLoopID ? "奇数次循环" : "取消循环";
+            _mainImberPanelView.loopText = _imberScrubber.loopMode ? unloopText : "循环";
         }
 
         private void MainImberPanelView_DidClickRestart() {
@@ -160,10 +160,10 @@ namespace ScoreSaber.Core.ReplaySystem.UI
 
             if (_audioTimeSyncController.state == AudioTimeSyncController.State.Playing) {
                 _replayTimeSyncController.CancelAllHitSounds();
-                _mainImberPanelView.playPauseText = "PLAY";
+                _mainImberPanelView.playPauseText = "播放";
                 _audioTimeSyncController.Pause();
             } else if (_audioTimeSyncController.state == AudioTimeSyncController.State.Paused) {
-                _mainImberPanelView.playPauseText = "PAUSE";
+                _mainImberPanelView.playPauseText = "暂停";
                 _audioTimeSyncController.Resume();
             }
         }

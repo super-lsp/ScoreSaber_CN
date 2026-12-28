@@ -17,7 +17,7 @@ namespace ScoreSaber.UI.Main
         protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
 
             if (firstActivation) {
-                SetTitle("ScoreSaber");
+                SetTitle("ScoreSaber 排行榜");
                 showBackButton = true;
                 ProvideInitialViewControllers(_globalViewController, _teamViewController, _faqViewController);
             }

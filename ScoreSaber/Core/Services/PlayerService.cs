@@ -45,7 +45,7 @@ namespace ScoreSaber.Core.Services {
             if (loginStatus == LoginStatus.InProgress)
                 return;
 
-            ChangeLoginStatus(LoginStatus.InProgress, "Signing into ScoreSaber...");
+            ChangeLoginStatus(LoginStatus.InProgress, "正在登录 ScoreSaber…");
 
             var platformUserModel = Plugin.Container.TryResolve<IPlatformUserModel>();
             var authToken = await platformUserModel.GetUserAuthToken();
@@ -80,7 +80,7 @@ namespace ScoreSaber.Core.Services {
 
                 if (authenticated) {
                     localPlayerInfo = playerInfo;
-                    string successText = "Successfully signed into ScoreSaber!";
+                    string successText = "已成功登录 ScoreSaber！";
                     if (localPlayerInfo.playerId == PlayerIDs.Denyah)
                         successText = "Wagwan piffting wots ur bbm pin?";
 
@@ -95,7 +95,7 @@ namespace ScoreSaber.Core.Services {
             }
 
             if (loginStatus != LoginStatus.Success) {
-                ChangeLoginStatus(LoginStatus.Error, "Failed to authenticate with ScoreSaber! Please restart your game");
+                ChangeLoginStatus(LoginStatus.Error, "ScoreSaber 认证失败，请重启游戏");
             }
         }
 

@@ -20,7 +20,7 @@ namespace ScoreSaber.Core.ReplaySystem.Legacy.UI
 
         private void CreateReplayUI() {
 
-            string replayText = string.Format("REPLAY MODE - Watching {0} play {1} - {2} ({3})", Plugin.ReplayState.CurrentPlayerName, 
+            string replayText = string.Format("回放模式 - 正在观看 {0} 游玩 {1} - {2} ({3})", Plugin.ReplayState.CurrentPlayerName, 
                 Plugin.ReplayState.CurrentBeatmapLevel.songAuthorName, Plugin.ReplayState.CurrentBeatmapLevel.songName,
               Enum.GetName(typeof(BeatmapDifficulty), Plugin.ReplayState.CurrentBeatmapKey.difficulty).Replace("ExpertPlus", "Expert+"));
             float timeScale = 1f;

@@ -8,42 +8,42 @@
       <image src="#WhitePixel" pref-width="60" pref-height="0.3" />
     </vertical>
     <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="50" pref-height="10">
-      <tab tags="page-tab" tab-name="Player">
+      <tab tags="page-tab" tab-name="玩家">
         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="10">
           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize">
             <button text="~play-pause-text" pref-width="54" pref-height="8" on-click="pause-play" />
           </horizontal>
           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize">
-            <button text="RESTART" pref-width="28" pref-height="8" on-click="restart" />
+            <button text="重新开始" pref-width="28" pref-height="8" on-click="restart" />
             <button text="~loop-text" pref-width="28" pref-height="8" on-click="loop" />
           </horizontal>
         </vertical>
       </tab>
-      <tab tags="page-tab" tab-name="Stats">
+      <tab tags="page-tab" tab-name="统计">
         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-height="15">
           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
-            <text text="PLAYER'S FPS" align="Left" italics="true" />
+            <text text="玩家帧率" align="Left" italics="true" />
             <text id="fps-text" text="0" align="Right" italics="true" />
           </horizontal>
           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
-            <text text="LEFT SABER SPEED" align="Left" italics="true" />
+            <text text="左剑速度" align="Left" italics="true" />
             <text id="left-speed-text" text="0.0 m/s" align="Right" italics="true" />
           </horizontal>
           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
-            <text text="RIGHT SABER SPEED" align="Left" italics="true" />
+            <text text="右剑速度" align="Left" italics="true" />
             <text id="right-speed-text" text="0.0 m/s" align="Right" italics="true" />
           </horizontal>
         </vertical>
       </tab>
-      <tab tags="page-tab" tab-name="Position">
+      <tab tags="page-tab" tab-name="位置">
         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
-          <list-setting text="LOCATION" pref-width="55" value="location" options="locations" apply-on-change="true" />
-          <button text="JUMP" pref-width="40" italics="true" on-click="jump" />
+          <list-setting text="播放位置" pref-width="55" value="location" options="locations" apply-on-change="true" />
+          <button text="跳转" pref-width="40" italics="true" on-click="jump" />
         </vertical>
       </tab>
-      <tab tags="page-tab" tab-name="Time">
+      <tab tags="page-tab" tab-name="时间">
         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
-          <slider-setting text="Time Scale" min="0.1" max="2" increment="0.05" value="time-sync" apply-on-change="true" formatter="format-time-percent" />
+          <slider-setting text="时间倍率" min="0.1" max="2" increment="0.05" value="time-sync" apply-on-change="true" formatter="format-time-percent" />
         </vertical>
       </tab>
     </horizontal>

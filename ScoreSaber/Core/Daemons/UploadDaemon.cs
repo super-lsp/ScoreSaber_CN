@@ -131,13 +131,13 @@ namespace ScoreSaber.Core.Daemons {
                 int maxScore = await _maxScoreCache.GetMaxScore(beatmapLevel, beatmapKey);
 
                 if (levelCompletionResults.multipliedScore > maxScore) {
-                    UploadStatusChanged?.Invoke(UploadStatus.Error, "Failed to upload (score was impossible)");
-                    Plugin.Log.Debug($"Score was better than possible, not uploading!");
+                    UploadStatusChanged?.Invoke(UploadStatus.Error, "上传失败（成绩超出理论最高分）");
+                    Plugin.Log.Debug($"成绩高于理论最高分，不上传！");
                     return;
                 }
 
                 try {
-                    UploadStatusChanged?.Invoke(UploadStatus.Packaging, "Packaging score...");
+                    UploadStatusChanged?.Invoke(UploadStatus.Packaging, "正在打包成绩…");
                     ScoreSaberUploadData data = ScoreSaberUploadData.Create(beatmapLevel, beatmapKey, levelCompletionResults, _playerService.localPlayerInfo, GetVersionHash());
                     string scoreData = JsonConvert.SerializeObject(data);
 
@@ -159,10 +159,10 @@ namespace ScoreSaber.Core.Daemons {
 
         public async Task Seven(ScoreSaberUploadData scoreSaberUploadData, string uploadData, BeatmapLevel beatmapLevel, BeatmapKey beatmapKey, LevelCompletionResults results) {
             try {
-                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "Packaging replay...");
+                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "正在打包回放…");
                 byte[] serializedReplay = await _replayService.WriteSerializedReplay();
 
-                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "Checking leaderboard ranked status...");
+                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "正在检查谱面排位状态…");
 
                 bool ranked = true;
                 Leaderboard currentLeaderboard = await _leaderboardService.GetCurrentLeaderboard(beatmapKey);
@@ -171,14 +171,14 @@ namespace ScoreSaber.Core.Daemons {
                     ranked = currentLeaderboard.leaderboardInfo.ranked;
                     if (currentLeaderboard.leaderboardInfo.playerScore != null) {
                         if (results.modifiedScore < currentLeaderboard.leaderboardInfo.playerScore.modifiedScore) {
-                            UploadStatusChanged?.Invoke(UploadStatus.Error, "Didn't beat score, not uploading.");
+                            UploadStatusChanged?.Invoke(UploadStatus.Error, "未超过已有成绩，不上传。");
                             UploadStatusChanged?.Invoke(UploadStatus.Done, "");
                             uploading = false;
                             return;
                         }
                     }
                 } else {
-                    Plugin.Log.Debug("Failed to get leaderboards ranked status");
+                    Plugin.Log.Debug("获取谱面排位状态失败");
                 }
 
                 bool done = false;
@@ -201,8 +201,8 @@ namespace ScoreSaber.Core.Daemons {
                 while (!done) {
                     uploading = true;
                     string response = null;
-                    Plugin.Log.Info("Attempting score upload...");
-                    UploadStatusChanged?.Invoke(UploadStatus.Uploading, "Uploading score...");
+                    Plugin.Log.Info("正在尝试上传成绩…");
+                    UploadStatusChanged?.Invoke(UploadStatus.Uploading, "正在上传成绩…");
                     try {
                         response = await Plugin.HttpInstance.PostAsync("/game/upload", form);
                     } catch (HttpErrorException httpException) {
@@ -220,7 +220,7 @@ namespace ScoreSaber.Core.Daemons {
                             done = true;
                         } else {
                             if (response == "banned") {
-                                UploadStatusChanged?.Invoke(UploadStatus.Error, "Failed to upload (banned)");
+                                UploadStatusChanged?.Invoke(UploadStatus.Error, "上传失败（已被封禁）");
                                 done = true;
                                 failed = true;
                             }
@@ -230,7 +230,7 @@ namespace ScoreSaber.Core.Daemons {
 
                     if (!done) {
                         if (attempts < 4) {
-                            UploadStatusChanged?.Invoke(UploadStatus.Retrying, $"Failed, attempting again ({attempts} of 3 tries...)");
+                            UploadStatusChanged?.Invoke(UploadStatus.Retrying, $"上传失败，正在重试（第 {attempts} / 3 次…）");
                             attempts++;
                             await Task.Delay(1000);
                         } else {
@@ -242,12 +242,12 @@ namespace ScoreSaber.Core.Daemons {
 
                 if (done && !failed) {
                     SaveLocalReplay(scoreSaberUploadData, beatmapKey, serializedReplay);
-                    Plugin.Log.Info("Score uploaded!");
-                    UploadStatusChanged?.Invoke(UploadStatus.Success, $"Score uploaded!");
+                    Plugin.Log.Info("成绩已上传！");
+                    UploadStatusChanged?.Invoke(UploadStatus.Success, $"成绩已上传！");
                 }
 
                 if (failed) {
-                    UploadStatusChanged?.Invoke(UploadStatus.Error, $"Failed to upload score.");
+                    UploadStatusChanged?.Invoke(UploadStatus.Error, $"上传成绩失败。");
                 }
 
                 uploading = false;

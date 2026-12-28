@@ -95,18 +95,18 @@ namespace ScoreSaber.UI.Elements.Leaderboard {
             _currentScore = scoreMap;
             Score score = scoreMap.score;
             SetCrowns(score.leaderboardPlayerInfo.id);
-            _nameText.text = $"{score.leaderboardPlayerInfo.name}'s score";
-            _deviceHmdText.SetFancyText("HMD", score.deviceHmd ?? VRDevices.GetLegacyHmdFriendlyName(score.hmd));
+            _nameText.text = $"{score.leaderboardPlayerInfo.name} 的成绩";
+            _deviceHmdText.SetFancyText("头显", score.deviceHmd ?? VRDevices.GetLegacyHmdFriendlyName(score.hmd));
             //_deviceControllerLeftText.SetFancyText("Left Controller", score.deviceControllerLeft ?? "N/A");
             //_deviceControllerRightText.SetFancyText("Right Controller", score.deviceControllerRight ?? "N/A");
-            _scoreText.SetFancyText("Score", $"{string.Format("{0:n0}", score.modifiedScore)} (<color=#FFD42A>{scoreMap.accuracy}%</color>)");
-            _ppText.SetFancyText("Performance Points", $"<color=#6772E5>{score.pp}pp</color>");
-            _maxComboText.SetFancyText("Combo", score.maxCombo != 0 ? score.maxCombo.ToString() : "N/A");
-            _fullComboText.SetFancyText("Full Combo", score.maxCombo != 0 ? score.fullCombo ? "<color=#9EDBB1>Yes</color>" : "<color=#FF0000>No</color>" : "N/A");
-            _badCutsText.SetFancyText("Bad Cuts", score.maxCombo != 0 ? score.badCuts > 0 ? $"<color=#FF0000>{score.badCuts}</color>" : score.badCuts.ToString() : "N/A");
-            _missedNotesText.SetFancyText("Missed Notes", score.maxCombo != 0 ? score.missedNotes > 0 ? $"<color=#FF0000>{score.missedNotes}</color>" : score.missedNotes.ToString() : "N/A");
-            _modifiersText.SetFancyText("Modifiers", score.modifiers);
-            _timeText.SetFancyText("Time Set", new TimeSpan(DateTime.UtcNow.Ticks - score.timeSet.Ticks).ToNaturalTime(2, true) + " ago");
+            _scoreText.SetFancyText("得分", $"{string.Format("{0:n0}", score.modifiedScore)} (<color=#FFD42A>{scoreMap.accuracy}%</color>)");
+            _ppText.SetFancyText("表现点数", $"<color=#6772E5>{score.pp}pp</color>");
+            _maxComboText.SetFancyText("最大连击", score.maxCombo != 0 ? score.maxCombo.ToString() : "暂无");
+            _fullComboText.SetFancyText("全连", score.maxCombo != 0 ? score.fullCombo ? "<color=#9EDBB1>是</color>" : "<color=#FF0000>否</color>" : "暂无");
+            _badCutsText.SetFancyText("失误切割", score.maxCombo != 0 ? score.badCuts > 0 ? $"<color=#FF0000>{score.badCuts}</color>" : score.badCuts.ToString() : "暂无");
+            _missedNotesText.SetFancyText("漏音符", score.maxCombo != 0 ? score.missedNotes > 0 ? $"<color=#FF0000>{score.missedNotes}</color>" : score.missedNotes.ToString() : "暂无");
+            _modifiersText.SetFancyText("修改器", score.modifiers);
+            _timeText.SetFancyText("达成时间", new TimeSpan(DateTime.UtcNow.Ticks - score.timeSet.Ticks).ToNaturalTime(2, true) + " 前");
 
             if (!replayDownloading) {
                 SetButtonState(_watchReplayButton, score.hasReplay && _allowReplayWatching);

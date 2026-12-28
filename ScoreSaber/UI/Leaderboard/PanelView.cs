@@ -44,7 +44,7 @@ namespace ScoreSaber.UI.Leaderboard {
         [UIComponent("prompt-loader")]
         protected readonly ImageView _promptLoader = null;
 
-        private string _globalLeaderboardRanking = "<b><color=#FFDE1A>Global Ranking: </color></b> Loading...";
+        private string _globalLeaderboardRanking = "<b><color=#FFDE1A>全球排名：</color></b> 加载中…";
         [UIValue("global-leaderboard-ranking")]
         protected string globalLeaderboardRanking {
             get => _globalLeaderboardRanking;
@@ -54,12 +54,12 @@ namespace ScoreSaber.UI.Leaderboard {
             }
         }
 
-        private string _leaderboardRankedStatus = "<b><color=#FFDE1A>Ranked Status:</color></b> Loading...";
+        private string _leaderboardRankedStatus = "<b><color=#FFDE1A>排位状态：</color></b> 加载中…";
         [UIValue("leaderboard-ranked-status")]
         protected string leaderboardRankedStatus {
             get => _leaderboardRankedStatus;
             set {
-                _leaderboardRankedStatus = $"<b><color=#FFDE1A>Ranked Status:</color></b> {value}";
+                _leaderboardRankedStatus = $"<b><color=#FFDE1A>排位状态：</color></b> {value}";
                 NotifyPropertyChanged();
             }
         }
@@ -267,7 +267,7 @@ namespace ScoreSaber.UI.Leaderboard {
         public void SetGlobalRanking(string globalRanking, bool withPrefix = true) {
 
             if (withPrefix) {
-                globalLeaderboardRanking = $"<b><color=#FFDE1A>Global Ranking: </color></b>{globalRanking}";
+                globalLeaderboardRanking = $"<b><color=#FFDE1A>全球排名：</color></b>{globalRanking}";
             } else {
                 globalLeaderboardRanking = globalRanking;
             }
@@ -388,19 +388,19 @@ namespace ScoreSaber.UI.Leaderboard {
                 if (Plugin.Settings.showLocalPlayerRank) {
                     SetGlobalRanking($"#{string.Format("{0:n0}", _currentPlayerInfo.rank)}<size=75%> (<color=#6772E5>{string.Format("{0:n0}", _currentPlayerInfo.pp)}pp</color>)");
                 } else {
-                    SetGlobalRanking("Hidden");
+                    SetGlobalRanking("已隐藏");
                 }
                 Loaded(true);
             } catch (HttpErrorException ex) {
                 if (ex.isScoreSaberError) {
                     if (ex.scoreSaberError.errorMessage == "Player not found") {
-                        SetGlobalRanking("Welcome to ScoreSaber! Set a score to create a profile", false);
+                        SetGlobalRanking("欢迎使用 ScoreSaber！完成一次成绩即可创建个人资料", false);
                     } else {
-                        SetGlobalRanking($"Failed to load player ranking: {ex.scoreSaberError.errorMessage}", false);
+                        SetGlobalRanking($"加载玩家排名失败：{ex.scoreSaberError.errorMessage}", false);
                     }
                 } else {
                     SetGlobalRanking("", false);
-                    SetPromptError("Failed to update local player ranking", false, 1.5f);
+                    SetPromptError("更新本地玩家排名失败", false, 1.5f);
                     Plugin.Log.Error("Failed to update local player ranking " + ex.ToString());
                 }
             }

@@ -34,10 +34,7 @@ namespace ScoreSaber.UI.Main.ViewControllers
                 var team = await GetTeam();
 
                 foreach (KeyValuePair<TeamType, List<TeamMember>> member in team.TeamMembers) {
-                    string teamName = member.Key.ToString();
-                    if (teamName == "RT") {
-                        teamName = "Ranking Team";
-                    }
+                    string teamName = member.Key switch { TeamType.Backend => "后端开发", TeamType.Frontend => "前端开发", TeamType.Mod => "模组维护", TeamType.PPv3 => "PPv3 算法", TeamType.Admin => "管理组", TeamType.RT => "排名审核组", TeamType.NAT => "提名审核组", TeamType.QAT => "质量保证组", TeamType.CAT => "内容审核组", TeamType.CCT => "社区贡献组", _ => member.Key.ToString() };
                     TeamHost host = TeamToProfileHost(member.Value, teamName);
                     _teamHosts.Add(host);
                 }

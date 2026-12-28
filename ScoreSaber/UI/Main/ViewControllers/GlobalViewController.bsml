@@ -1,7 +1,7 @@
 ﻿<vertical pref-width="120" spacing="2" child-control-height="false" child-align="MiddleCenter" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
 
   <horizontal bg="panel-top" horizontal-fit="PreferredSize" pref-width="120">
-    <clickable-text text="Global Leaderboards" on-click="global-click" hover-hint="Opens the global leaderboard in your browser" align="Center" font-size="7" />
+    <clickable-text text="全球排行榜" on-click="global-click" hover-hint="在浏览器中打开全球排行榜" align="Center" font-size="7" />
     <button active="true" id="faq-button" ignore-layout="true" text="?" pref-width="10" pref-height="8.5" event-click="show-faq" anchor-pos-x="0" anchor-pos-y="0" anchor-min-x="0.94" anchor-max-x="0.94" anchor-min-y="0.5" anchor-max-y="0.5" />
   </horizontal>
 
@@ -10,10 +10,10 @@
 
       <page-button id="up-button" dir="Up" anchor-pos-y="25" on-click="global-up"/>
       <vertical bg="round-rect-panel" bg-color="grey" pref-width="9" pad="1">
-        <clickable-image id="global-scope" src="#GlobalIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="global-scope-click" hover-hint="Global" />
-        <clickable-image id="player-scope" src="#PlayerIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="player-scope-click" hover-hint="Around You" />
-        <clickable-image id="friends-scope" src="#FriendsIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="friends-scope-click" hover-hint="Friends" />
-        <clickable-image id="location-scope" src="ScoreSaber.Resources.country.png" pref-width="4" pref-height="4" on-click="location-scope-click" preserve-aspect="true" hover-hint="Country" />
+        <clickable-image id="global-scope" src="#GlobalIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="global-scope-click" hover-hint="全球" />
+        <clickable-image id="player-scope" src="#PlayerIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="player-scope-click" hover-hint="附近玩家" />
+        <clickable-image id="friends-scope" src="#FriendsIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="friends-scope-click" hover-hint="好友" />
+        <clickable-image id="location-scope" src="ScoreSaber.Resources.country.png" pref-width="4" pref-height="4" on-click="location-scope-click" preserve-aspect="true" hover-hint="国家/地区" />
       </vertical>
 
       <page-button id="down-button" dir="Down" anchor-pos-y="-25" on-click="global-down"/>
@@ -39,13 +39,13 @@
 
   <modal show-event="show-faq" hide-event="hide-faq" size-delta-x="80" size-delta-y="60" clickerino-offerino-closerino="true" >
     <vertical pref-width="80" pref-height="60" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pad="2">
-      <text text="What is &#60;color=#555EBC&#62;PP&#60;/color&#62;?" bold="true" word-wrapping="true" />
-      <text text="Performance Points (&#60;color=#6772E5&#62;PP&#60;/color&#62;) are earned through playing ranked maps. Harder maps and higher scores will increase the amount of &#60;color=#6772E5&#62;PP&#60;/color&#62; you receive from beating a map. Performance Points determine your rank on the ScoreSaber global leaderboards, the more &#60;color=#6772E5&#62;PP&#60;/color&#62; you have the higher your rank will be." font-size="2.5" word-wrapping="true" />
-      <text text="How Does Ranking Work? " bold="true" word-wrapping="true" />
-      <text text="Ranked maps are maps passed through a ranking system that judges maps to make sure they are objectively fair. The Ranking Team votes based on the Ranking Criteria, a document that goes over the rules a map must follow to be ranked. The Quality Assurance Team votes to either speed up or slow down maps in queue based on whether the map meets their quality standards, however they cannot fully block a map that meets the criteria from being ranked." font-size="2.5" word-wrapping="true" />
+      <text text="什么是 &#60;color=#555EBC&#62;PP&#60;/color&#62;？" bold="true" word-wrapping="true" />
+      <text text="表现点数（&#60;color=#6772E5&#62;PP&#60;/color&#62;）通过游玩排位谱面获得。谱面越难、成绩越高，通关后获得的 &#60;color=#6772E5&#62;PP&#60;/color&#62; 就越多。PP 决定你在 ScoreSaber 全球排行榜上的名次，PP 越高排名越靠前。" font-size="2.5" word-wrapping="true" />
+      <text text="排位是如何评定的？ " bold="true" word-wrapping="true" />
+      <text text="排位谱面是经过排名审核系统判定为客观公平的谱面。排名团队依据《排位标准》（Ranking Criteria）投票，其中规定了谱面进入排位必须遵循的规则。质量保证团队会根据谱面是否符合质量标准投票，决定加快或放慢其排队进度，但无法阻止符合标准的谱面进入排位。" font-size="2.5" word-wrapping="true" />
       <horizontal>
-        <button active="true" id="dismiss-button" text="Dismiss" italics="false" event-click="hide-faq" pref-width="35" pref-height="8" />
-        <button active="true" id="more-info-button" text="More Info" italics="false" hover-hint="Opens in browser" pref-width="35" pref-height="8" event-click="hide-faq" on-click="more-info-click" />
+        <button active="true" id="dismiss-button" text="关闭" italics="false" event-click="hide-faq" pref-width="35" pref-height="8" />
+        <button active="true" id="more-info-button" text="更多信息" italics="false" hover-hint="在浏览器中打开" pref-width="35" pref-height="8" event-click="hide-faq" on-click="more-info-click" />
       </horizontal>
     </vertical>
   </modal>

@@ -1,11 +1,11 @@
 ﻿{
   "$schema": "https://raw.githubusercontent.com/nike4613/ModSaber-MetadataFileSchema/master/Schema.json",
-  "author": "Umbranox",
-  "description": "Allows you to upload scores to an online leaderboard, earn PP from ranked maps and compare scores with others.",
+  "author": "Umbranox（汉化：super-lsp）",
+  "description": "将成绩上传到在线排行榜，从排位谱面获取 PP，并与其他玩家比较成绩。",
   "gameVersion": "1.40.0",
   "icon": "ScoreSaber.logo.png",
   "id": "ScoreSaber",
-  "name": "ScoreSaber",
+  "name": "ScoreSaber 排行榜",
   "version": "3.3.17",
   "dependsOn": {
     "BSIPA": "^4.3.4",

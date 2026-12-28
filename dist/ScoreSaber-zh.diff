@@ -1,0 +1,1122 @@
+diff --git a/ScoreSaber/Core/Daemons/UploadDaemon.cs b/ScoreSaber/Core/Daemons/UploadDaemon.cs
+index 8008589..b6e3101 100644
+--- a/ScoreSaber/Core/Daemons/UploadDaemon.cs
++++ b/ScoreSaber/Core/Daemons/UploadDaemon.cs
+@@ -131,13 +131,13 @@ namespace ScoreSaber.Core.Daemons {
+                 int maxScore = await _maxScoreCache.GetMaxScore(beatmapLevel, beatmapKey);
+ 
+                 if (levelCompletionResults.multipliedScore > maxScore) {
+-                    UploadStatusChanged?.Invoke(UploadStatus.Error, "Failed to upload (score was impossible)");
+-                    Plugin.Log.Debug($"Score was better than possible, not uploading!");
++                    UploadStatusChanged?.Invoke(UploadStatus.Error, "上传失败（成绩超出理论最高分）");
++                    Plugin.Log.Debug($"成绩高于理论最高分，不上传！");
+                     return;
+                 }
+ 
+                 try {
+-                    UploadStatusChanged?.Invoke(UploadStatus.Packaging, "Packaging score...");
++                    UploadStatusChanged?.Invoke(UploadStatus.Packaging, "正在打包成绩…");
+                     ScoreSaberUploadData data = ScoreSaberUploadData.Create(beatmapLevel, beatmapKey, levelCompletionResults, _playerService.localPlayerInfo, GetVersionHash());
+                     string scoreData = JsonConvert.SerializeObject(data);
+ 
+@@ -159,10 +159,10 @@ namespace ScoreSaber.Core.Daemons {
+ 
+         public async Task Seven(ScoreSaberUploadData scoreSaberUploadData, string uploadData, BeatmapLevel beatmapLevel, BeatmapKey beatmapKey, LevelCompletionResults results) {
+             try {
+-                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "Packaging replay...");
++                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "正在打包回放…");
+                 byte[] serializedReplay = await _replayService.WriteSerializedReplay();
+ 
+-                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "Checking leaderboard ranked status...");
++                UploadStatusChanged?.Invoke(UploadStatus.Packaging, "正在检查谱面排位状态…");
+ 
+                 bool ranked = true;
+                 Leaderboard currentLeaderboard = await _leaderboardService.GetCurrentLeaderboard(beatmapKey);
+@@ -171,14 +171,14 @@ namespace ScoreSaber.Core.Daemons {
+                     ranked = currentLeaderboard.leaderboardInfo.ranked;
+                     if (currentLeaderboard.leaderboardInfo.playerScore != null) {
+                         if (results.modifiedScore < currentLeaderboard.leaderboardInfo.playerScore.modifiedScore) {
+-                            UploadStatusChanged?.Invoke(UploadStatus.Error, "Didn't beat score, not uploading.");
++                            UploadStatusChanged?.Invoke(UploadStatus.Error, "未超过已有成绩，不上传。");
+                             UploadStatusChanged?.Invoke(UploadStatus.Done, "");
+                             uploading = false;
+                             return;
+                         }
+                     }
+                 } else {
+-                    Plugin.Log.Debug("Failed to get leaderboards ranked status");
++                    Plugin.Log.Debug("获取谱面排位状态失败");
+                 }
+ 
+                 bool done = false;
+@@ -201,8 +201,8 @@ namespace ScoreSaber.Core.Daemons {
+                 while (!done) {
+                     uploading = true;
+                     string response = null;
+-                    Plugin.Log.Info("Attempting score upload...");
+-                    UploadStatusChanged?.Invoke(UploadStatus.Uploading, "Uploading score...");
++                    Plugin.Log.Info("正在尝试上传成绩…");
++                    UploadStatusChanged?.Invoke(UploadStatus.Uploading, "正在上传成绩…");
+                     try {
+                         response = await Plugin.HttpInstance.PostAsync("/game/upload", form);
+                     } catch (HttpErrorException httpException) {
+@@ -220,7 +220,7 @@ namespace ScoreSaber.Core.Daemons {
+                             done = true;
+                         } else {
+                             if (response == "banned") {
+-                                UploadStatusChanged?.Invoke(UploadStatus.Error, "Failed to upload (banned)");
++                                UploadStatusChanged?.Invoke(UploadStatus.Error, "上传失败（已被封禁）");
+                                 done = true;
+                                 failed = true;
+                             }
+@@ -230,7 +230,7 @@ namespace ScoreSaber.Core.Daemons {
+ 
+                     if (!done) {
+                         if (attempts < 4) {
+-                            UploadStatusChanged?.Invoke(UploadStatus.Retrying, $"Failed, attempting again ({attempts} of 3 tries...)");
++                            UploadStatusChanged?.Invoke(UploadStatus.Retrying, $"上传失败，正在重试（第 {attempts} / 3 次…）");
+                             attempts++;
+                             await Task.Delay(1000);
+                         } else {
+@@ -242,12 +242,12 @@ namespace ScoreSaber.Core.Daemons {
+ 
+                 if (done && !failed) {
+                     SaveLocalReplay(scoreSaberUploadData, beatmapKey, serializedReplay);
+-                    Plugin.Log.Info("Score uploaded!");
+-                    UploadStatusChanged?.Invoke(UploadStatus.Success, $"Score uploaded!");
++                    Plugin.Log.Info("成绩已上传！");
++                    UploadStatusChanged?.Invoke(UploadStatus.Success, $"成绩已上传！");
+                 }
+ 
+                 if (failed) {
+-                    UploadStatusChanged?.Invoke(UploadStatus.Error, $"Failed to upload score.");
++                    UploadStatusChanged?.Invoke(UploadStatus.Error, $"上传成绩失败。");
+                 }
+ 
+                 uploading = false;
+diff --git a/ScoreSaber/Core/ReplaySystem/ReplayLoader.cs b/ScoreSaber/Core/ReplaySystem/ReplayLoader.cs
+index 63ad8c3..2557bef 100644
+--- a/ScoreSaber/Core/ReplaySystem/ReplayLoader.cs
++++ b/ScoreSaber/Core/ReplaySystem/ReplayLoader.cs
+@@ -80,7 +80,7 @@ namespace ScoreSaber.Core.ReplaySystem {
+                     playerSpecificSettings: playerSettings,
+                     practiceSettings: null,
+                     environmentsListModel: _environmentsListModel,
+-                    backButtonText: "Exit Replay",
++                    backButtonText: "退出回放",
+                     useTestNoteCutSoundEffects: false,
+                     startPaused: false,
+                     beforeSceneSwitchToGameplayCallback: null,
+@@ -156,7 +156,7 @@ namespace ScoreSaber.Core.ReplaySystem {
+                     playerSpecificSettings: playerSettings,
+                     practiceSettings: null,
+                     environmentsListModel: _environmentsListModel,
+-                    backButtonText: "Exit Replay",
++                    backButtonText: "退出回放",
+                     useTestNoteCutSoundEffects: false,
+                     startPaused: false,
+                     beforeSceneSwitchToGameplayCallback: null,
+diff --git a/ScoreSaber/Core/ReplaySystem/UI/ImberManager.cs b/ScoreSaber/Core/ReplaySystem/UI/ImberManager.cs
+index ae77cd0..70ebbc0 100644
+--- a/ScoreSaber/Core/ReplaySystem/UI/ImberManager.cs
++++ b/ScoreSaber/Core/ReplaySystem/UI/ImberManager.cs
+@@ -82,7 +82,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
+ 
+         private void GamePause_didResumeEvent() {
+ 
+-            _mainImberPanelView.playPauseText = "PAUSE";
++            _mainImberPanelView.playPauseText = "暂停";
+         }
+ 
+         private void ImberSpecsReporter_DidReport(int fps, float leftSaberSpeed, float rightSaberSpeed) {
+@@ -110,7 +110,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
+             ((RectTransform)canvas.transform).sizeDelta = new Vector2(100f, 50f);
+             CurvedCanvasSettings curvedCanvasSettings = _watermarkObject.AddComponent<CurvedCanvasSettings>();
+             curvedCanvasSettings.SetRadius(0f);
+-            CurvedTextMeshPro curvedTextMeshPro = (CurvedTextMeshPro)BeatSaberUI.CreateText((RectTransform)canvas.transform, "Double click left trigger to open Replay menu", new Vector2(0f, 0f));
++            CurvedTextMeshPro curvedTextMeshPro = (CurvedTextMeshPro)BeatSaberUI.CreateText((RectTransform)canvas.transform, "双击左扳机打开回放菜单", new Vector2(0f, 0f));
+             curvedTextMeshPro.alignment = TMPro.TextAlignmentOptions.Center;
+             curvedTextMeshPro.color = new Color(0.95f, 0.95f, 0.95f);
+         }
+@@ -147,8 +147,8 @@ namespace ScoreSaber.Core.ReplaySystem.UI
+             _imberScrubber.loopMode = !_imberScrubber.loopMode;
+ 
+             const string oddLoopID = "76561198114011987";
+-            string unloopText = "playerID" == oddLoopID || "replayPlayerID" == oddLoopID ? "ODDLOOP" : "UNLOOP";
+-            _mainImberPanelView.loopText = _imberScrubber.loopMode ? unloopText : "LOOP";
++            string unloopText = "playerID" == oddLoopID || "replayPlayerID" == oddLoopID ? "奇数次循环" : "取消循环";
++            _mainImberPanelView.loopText = _imberScrubber.loopMode ? unloopText : "循环";
+         }
+ 
+         private void MainImberPanelView_DidClickRestart() {
+@@ -160,10 +160,10 @@ namespace ScoreSaber.Core.ReplaySystem.UI
+ 
+             if (_audioTimeSyncController.state == AudioTimeSyncController.State.Playing) {
+                 _replayTimeSyncController.CancelAllHitSounds();
+-                _mainImberPanelView.playPauseText = "PLAY";
++                _mainImberPanelView.playPauseText = "播放";
+                 _audioTimeSyncController.Pause();
+             } else if (_audioTimeSyncController.state == AudioTimeSyncController.State.Paused) {
+-                _mainImberPanelView.playPauseText = "PAUSE";
++                _mainImberPanelView.playPauseText = "暂停";
+                 _audioTimeSyncController.Resume();
+             }
+         }
+diff --git a/ScoreSaber/Core/ReplaySystem/UI/Legacy/GameReplayUI.cs b/ScoreSaber/Core/ReplaySystem/UI/Legacy/GameReplayUI.cs
+index 95ce219..39979a5 100644
+--- a/ScoreSaber/Core/ReplaySystem/UI/Legacy/GameReplayUI.cs
++++ b/ScoreSaber/Core/ReplaySystem/UI/Legacy/GameReplayUI.cs
+@@ -20,7 +20,7 @@ namespace ScoreSaber.Core.ReplaySystem.Legacy.UI
+ 
+         private void CreateReplayUI() {
+ 
+-            string replayText = string.Format("REPLAY MODE - Watching {0} play {1} - {2} ({3})", Plugin.ReplayState.CurrentPlayerName, 
++            string replayText = string.Format("回放模式 - 正在观看 {0} 游玩 {1} - {2} ({3})", Plugin.ReplayState.CurrentPlayerName, 
+                 Plugin.ReplayState.CurrentBeatmapLevel.songAuthorName, Plugin.ReplayState.CurrentBeatmapLevel.songName,
+               Enum.GetName(typeof(BeatmapDifficulty), Plugin.ReplayState.CurrentBeatmapKey.difficulty).Replace("ExpertPlus", "Expert+"));
+             float timeScale = 1f;
+diff --git a/ScoreSaber/Core/ReplaySystem/UI/MainImberPanelView.cs b/ScoreSaber/Core/ReplaySystem/UI/MainImberPanelView.cs
+index 8bc9858..ed48036 100644
+--- a/ScoreSaber/Core/ReplaySystem/UI/MainImberPanelView.cs
++++ b/ScoreSaber/Core/ReplaySystem/UI/MainImberPanelView.cs
+@@ -56,7 +56,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
+             set => _floatingScreen.SetRootViewController(value ? this : null, value ? AnimationType.In : AnimationType.Out);
+         }
+ 
+-        private string _playPauseText = "PAUSE";
++        private string _playPauseText = "暂停";
+         [UIValue("play-pause-text")]
+         public string playPauseText {
+             get => _playPauseText;
+@@ -66,7 +66,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
+             }
+         }
+ 
+-        private string _loopText = "LOOP";
++        private string _loopText = "循环";
+         [UIValue("loop-text")]
+         public string loopText {
+             get => _loopText;
+diff --git a/ScoreSaber/Core/ReplaySystem/UI/NonVRReplayUI.cs b/ScoreSaber/Core/ReplaySystem/UI/NonVRReplayUI.cs
+index 3f2c1e3..cd4e65b 100644
+--- a/ScoreSaber/Core/ReplaySystem/UI/NonVRReplayUI.cs
++++ b/ScoreSaber/Core/ReplaySystem/UI/NonVRReplayUI.cs
+@@ -49,19 +49,19 @@ namespace ScoreSaber.Core.ReplaySystem.UI
+ 
+             if (!Plugin.Settings.hideReplayUI) {
+                 _currentPosition = 0;
+-                DrawLabel("Replay Controls -", header: true);
+-                DrawLabel("Pause: Space");
+-                DrawLabel("Seek: 1-9");
+-                DrawLabel("Increase Time Scale: +");
+-                DrawLabel("Decrease Time Scale: -");
+-                DrawLabel("Hide Sabers: H");
+-                DrawLabel("Hide Desktop Replay UI: C");
+-                DrawLabel("Replay Player Status -", header: true);
+-                DrawLabel($"Current Song Time: {string.Format("{0}:{1:00}", (int)_audioTimeSyncController.songTime / 60, _audioTimeSyncController.songTime % 60f)}");
+-                DrawLabel($"Current Time Scale: {_audioTimeSyncController.timeScale:P0}");
+-                DrawLabel($"Player's FPS: {_fps}");
+-                DrawLabel($"Left Saber Speed: {_leftSaberSpeed}");
+-                DrawLabel($"Right Saber Speed: {_rightSaberSpeed}");
++                DrawLabel("回放控制 -", header: true);
++                DrawLabel("暂停：空格");
++                DrawLabel("跳转：1-9");
++                DrawLabel("提高时间倍率：+");
++                DrawLabel("降低时间倍率：-");
++                DrawLabel("隐藏光剑：H");
++                DrawLabel("隐藏桌面回放界面：C");
++                DrawLabel("回放状态 -", header: true);
++                DrawLabel($"当前歌曲时间：{string.Format("{0}:{1:00}", (int)_audioTimeSyncController.songTime / 60, _audioTimeSyncController.songTime % 60f)}");
++                DrawLabel($"当前时间倍率：{_audioTimeSyncController.timeScale:P0}");
++                DrawLabel($"玩家帧率：{_fps}");
++                DrawLabel($"左剑速度：{_leftSaberSpeed}");
++                DrawLabel($"右剑速度：{_rightSaberSpeed}");
+             }
+         }
+ 
+diff --git a/ScoreSaber/Core/ReplaySystem/UI/imber-panel.bsml b/ScoreSaber/Core/ReplaySystem/UI/imber-panel.bsml
+index d371f97..52c47e4 100644
+--- a/ScoreSaber/Core/ReplaySystem/UI/imber-panel.bsml
++++ b/ScoreSaber/Core/ReplaySystem/UI/imber-panel.bsml
+@@ -8,42 +8,42 @@
+       <image src="#WhitePixel" pref-width="60" pref-height="0.3" />
+     </vertical>
+     <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="50" pref-height="10">
+-      <tab tags="page-tab" tab-name="Player">
++      <tab tags="page-tab" tab-name="玩家">
+         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="10">
+           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize">
+             <button text="~play-pause-text" pref-width="54" pref-height="8" on-click="pause-play" />
+           </horizontal>
+           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize">
+-            <button text="RESTART" pref-width="28" pref-height="8" on-click="restart" />
++            <button text="重新开始" pref-width="28" pref-height="8" on-click="restart" />
+             <button text="~loop-text" pref-width="28" pref-height="8" on-click="loop" />
+           </horizontal>
+         </vertical>
+       </tab>
+-      <tab tags="page-tab" tab-name="Stats">
++      <tab tags="page-tab" tab-name="统计">
+         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-height="15">
+           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
+-            <text text="PLAYER'S FPS" align="Left" italics="true" />
++            <text text="玩家帧率" align="Left" italics="true" />
+             <text id="fps-text" text="0" align="Right" italics="true" />
+           </horizontal>
+           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
+-            <text text="LEFT SABER SPEED" align="Left" italics="true" />
++            <text text="左剑速度" align="Left" italics="true" />
+             <text id="left-speed-text" text="0.0 m/s" align="Right" italics="true" />
+           </horizontal>
+           <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
+-            <text text="RIGHT SABER SPEED" align="Left" italics="true" />
++            <text text="右剑速度" align="Left" italics="true" />
+             <text id="right-speed-text" text="0.0 m/s" align="Right" italics="true" />
+           </horizontal>
+         </vertical>
+       </tab>
+-      <tab tags="page-tab" tab-name="Position">
++      <tab tags="page-tab" tab-name="位置">
+         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
+-          <list-setting text="LOCATION" pref-width="55" value="location" options="locations" apply-on-change="true" />
+-          <button text="JUMP" pref-width="40" italics="true" on-click="jump" />
++          <list-setting text="播放位置" pref-width="55" value="location" options="locations" apply-on-change="true" />
++          <button text="跳转" pref-width="40" italics="true" on-click="jump" />
+         </vertical>
+       </tab>
+-      <tab tags="page-tab" tab-name="Time">
++      <tab tags="page-tab" tab-name="时间">
+         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pref-width="55">
+-          <slider-setting text="Time Scale" min="0.1" max="2" increment="0.05" value="time-sync" apply-on-change="true" formatter="format-time-percent" />
++          <slider-setting text="时间倍率" min="0.1" max="2" increment="0.05" value="time-sync" apply-on-change="true" formatter="format-time-percent" />
+         </vertical>
+       </tab>
+     </horizontal>
+diff --git a/ScoreSaber/Core/Services/PlayerService.cs b/ScoreSaber/Core/Services/PlayerService.cs
+index 8522b1c..0085e32 100644
+--- a/ScoreSaber/Core/Services/PlayerService.cs
++++ b/ScoreSaber/Core/Services/PlayerService.cs
+@@ -45,7 +45,7 @@ namespace ScoreSaber.Core.Services {
+             if (loginStatus == LoginStatus.InProgress)
+                 return;
+ 
+-            ChangeLoginStatus(LoginStatus.InProgress, "Signing into ScoreSaber...");
++            ChangeLoginStatus(LoginStatus.InProgress, "正在登录 ScoreSaber…");
+ 
+             var platformUserModel = Plugin.Container.TryResolve<IPlatformUserModel>();
+             var authToken = await platformUserModel.GetUserAuthToken();
+@@ -80,7 +80,7 @@ namespace ScoreSaber.Core.Services {
+ 
+                 if (authenticated) {
+                     localPlayerInfo = playerInfo;
+-                    string successText = "Successfully signed into ScoreSaber!";
++                    string successText = "已成功登录 ScoreSaber！";
+                     if (localPlayerInfo.playerId == PlayerIDs.Denyah)
+                         successText = "Wagwan piffting wots ur bbm pin?";
+ 
+@@ -95,7 +95,7 @@ namespace ScoreSaber.Core.Services {
+             }
+ 
+             if (loginStatus != LoginStatus.Success) {
+-                ChangeLoginStatus(LoginStatus.Error, "Failed to authenticate with ScoreSaber! Please restart your game");
++                ChangeLoginStatus(LoginStatus.Error, "ScoreSaber 认证失败，请重启游戏");
+             }
+         }
+ 
+diff --git a/ScoreSaber/Plugin.cs b/ScoreSaber/Plugin.cs
+index 80556f7..926528d 100644
+--- a/ScoreSaber/Plugin.cs
++++ b/ScoreSaber/Plugin.cs
+@@ -49,6 +49,7 @@ namespace ScoreSaber {
+             Log = logger;
+             Instance = this;
+             Metadata = metadata;
++            Util.CjkFontFallback.Init(logger);
+ 
+             zenjector.UseLogger(logger);
+             zenjector.Expose<ComboUIController>("Environment");
+diff --git a/ScoreSaber/README.md b/ScoreSaber/README.md
+new file mode 100644
+index 0000000..ba3e8e7
+--- /dev/null
++++ b/ScoreSaber/README.md
+@@ -0,0 +1,33 @@
++# ScoreSaber 排行榜（ScoreSaber 简体中文汉化）
++
++将成绩上传到 ScoreSaber 在线排行榜，在排位谱面获取 PP，在选歌页显示全球/地区/好友排行榜，查看玩家资料与回放。
++
++- 游戏内显示名：ScoreSaber 排行榜
++- 适配版本：Beat Saber 1.40.0+（1.40.8 实测可用）
++- 原版作者：Umbranox · 汉化：super-lsp
++- 上游：<https://github.com/ScoreSaber/pc-mod>
++
++## 汉化内容
++
++- 选歌页排行榜面板（全球排名、排位状态、上传提示）与排行榜错误/空状态文字
++- 主菜单 ScoreSaber 界面（全球排行榜、玩家/好友/国家/地区切换、FAQ 弹窗）
++- 玩家资料弹窗（排名、PP、平均准确率、总分）、成绩详情弹窗、团队页
++- 设置页（排行榜 / 回放标签及全部开关、地区筛选映射、镜头参数）
++- 回放控制面板（玩家/统计/位置/时间标签与播放速度、跳转）
++- 上传/登录状态提示、中文字体兜底（自动挂载系统微软雅黑字体）
++
++## 安装
++
++1. 备份官方 `Plugins\ScoreSaber.dll`
++2. 下载 Release 中的 `ScoreSaber-3.3.17-zh.zip` 解压到 Beat Saber 游戏根目录（覆盖 `Plugins\ScoreSaber.dll`）
++3. 启动游戏进入选歌页查看 ScoreSaber 排行榜
++
++## 依赖
++
++- BSIPA ^4.3.4、BeatSaberMarkupLanguage ^1.12.0、SiraUtil ^3.1.11、SongCore ^3.14.12
++
++## 发布与文档
++
++- 仓库：<https://github.com/super-lsp/ScoreSaber_CN>
++- Release：<https://github.com/super-lsp/ScoreSaber_CN/releases/tag/v3.3.17-zh>
++- [汉化说明](docs/汉化说明.md) · [安装说明](docs/安装说明.md) · [术语表](docs/术语表.md) · [交付证明](docs/交付证明.md)
+diff --git a/ScoreSaber/ScoreSaber.csproj b/ScoreSaber/ScoreSaber.csproj
+index c5a5eac..a3028e9 100644
+--- a/ScoreSaber/ScoreSaber.csproj
++++ b/ScoreSaber/ScoreSaber.csproj
+@@ -4,7 +4,7 @@
+     <ProjectGuid>{844132E4-CDFC-49D3-950D-38F62ED8B513}</ProjectGuid>
+     <TargetFramework>net472</TargetFramework>
+     <OutputType>Library</OutputType>
+-    <LangVersion>7.3</LangVersion>
++    <LangVersion>latest</LangVersion>
+     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+     <LocalRefsDir Condition="Exists('..\Refs')">..\Refs</LocalRefsDir>
+     <BeatSaberDir>$(LocalRefsDir)</BeatSaberDir>
+diff --git a/ScoreSaber/UI/Elements/Leaderboard/ScoreDetailView.cs b/ScoreSaber/UI/Elements/Leaderboard/ScoreDetailView.cs
+index 4c0eade..22d4def 100644
+--- a/ScoreSaber/UI/Elements/Leaderboard/ScoreDetailView.cs
++++ b/ScoreSaber/UI/Elements/Leaderboard/ScoreDetailView.cs
+@@ -95,18 +95,18 @@ namespace ScoreSaber.UI.Elements.Leaderboard {
+             _currentScore = scoreMap;
+             Score score = scoreMap.score;
+             SetCrowns(score.leaderboardPlayerInfo.id);
+-            _nameText.text = $"{score.leaderboardPlayerInfo.name}'s score";
+-            _deviceHmdText.SetFancyText("HMD", score.deviceHmd ?? VRDevices.GetLegacyHmdFriendlyName(score.hmd));
++            _nameText.text = $"{score.leaderboardPlayerInfo.name} 的成绩";
++            _deviceHmdText.SetFancyText("头显", score.deviceHmd ?? VRDevices.GetLegacyHmdFriendlyName(score.hmd));
+             //_deviceControllerLeftText.SetFancyText("Left Controller", score.deviceControllerLeft ?? "N/A");
+             //_deviceControllerRightText.SetFancyText("Right Controller", score.deviceControllerRight ?? "N/A");
+-            _scoreText.SetFancyText("Score", $"{string.Format("{0:n0}", score.modifiedScore)} (<color=#FFD42A>{scoreMap.accuracy}%</color>)");
+-            _ppText.SetFancyText("Performance Points", $"<color=#6772E5>{score.pp}pp</color>");
+-            _maxComboText.SetFancyText("Combo", score.maxCombo != 0 ? score.maxCombo.ToString() : "N/A");
+-            _fullComboText.SetFancyText("Full Combo", score.maxCombo != 0 ? score.fullCombo ? "<color=#9EDBB1>Yes</color>" : "<color=#FF0000>No</color>" : "N/A");
+-            _badCutsText.SetFancyText("Bad Cuts", score.maxCombo != 0 ? score.badCuts > 0 ? $"<color=#FF0000>{score.badCuts}</color>" : score.badCuts.ToString() : "N/A");
+-            _missedNotesText.SetFancyText("Missed Notes", score.maxCombo != 0 ? score.missedNotes > 0 ? $"<color=#FF0000>{score.missedNotes}</color>" : score.missedNotes.ToString() : "N/A");
+-            _modifiersText.SetFancyText("Modifiers", score.modifiers);
+-            _timeText.SetFancyText("Time Set", new TimeSpan(DateTime.UtcNow.Ticks - score.timeSet.Ticks).ToNaturalTime(2, true) + " ago");
++            _scoreText.SetFancyText("得分", $"{string.Format("{0:n0}", score.modifiedScore)} (<color=#FFD42A>{scoreMap.accuracy}%</color>)");
++            _ppText.SetFancyText("表现点数", $"<color=#6772E5>{score.pp}pp</color>");
++            _maxComboText.SetFancyText("最大连击", score.maxCombo != 0 ? score.maxCombo.ToString() : "暂无");
++            _fullComboText.SetFancyText("全连", score.maxCombo != 0 ? score.fullCombo ? "<color=#9EDBB1>是</color>" : "<color=#FF0000>否</color>" : "暂无");
++            _badCutsText.SetFancyText("失误切割", score.maxCombo != 0 ? score.badCuts > 0 ? $"<color=#FF0000>{score.badCuts}</color>" : score.badCuts.ToString() : "暂无");
++            _missedNotesText.SetFancyText("漏音符", score.maxCombo != 0 ? score.missedNotes > 0 ? $"<color=#FF0000>{score.missedNotes}</color>" : score.missedNotes.ToString() : "暂无");
++            _modifiersText.SetFancyText("修改器", score.modifiers);
++            _timeText.SetFancyText("达成时间", new TimeSpan(DateTime.UtcNow.Ticks - score.timeSet.Ticks).ToNaturalTime(2, true) + " 前");
+ 
+             if (!replayDownloading) {
+                 SetButtonState(_watchReplayButton, score.hasReplay && _allowReplayWatching);
+diff --git a/ScoreSaber/UI/Elements/Profile/ProfileDetailView.bsml b/ScoreSaber/UI/Elements/Profile/ProfileDetailView.bsml
+index 119e186..55d28a4 100644
+--- a/ScoreSaber/UI/Elements/Profile/ProfileDetailView.bsml
++++ b/ScoreSaber/UI/Elements/Profile/ProfileDetailView.bsml
+@@ -3,7 +3,7 @@
+     <horizontal id="profile-top" bg="round-rect-panel" bg-color="#555EBC" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" anchor-pos-y="1" pref-width="90" size-delta-x="90">
+       <horizontal horizontal-fit="PreferredSize" vertical-fit="PreferredSize" spacing="2" child-align="MiddleCenter">
+         <img id="profile-prefix-picture" preserve-aspect="true" pref-width="6" pref-height="6" hover-hint="dfgdfgdfgsaasdafvwevwev" />
+-        <clickable-text id="player-name-text" text="Loading..." align="Center" anchor-pos-y="20" font-size="5" size-delta-y="6" size-delta-x="45" overflow-mode="Ellipsis" on-click="profile-url-click" hover-hint="Opens in browser" />
++        <clickable-text id="player-name-text" text="加载中…" align="Center" anchor-pos-y="20" font-size="5" size-delta-y="6" size-delta-x="45" overflow-mode="Ellipsis" on-click="profile-url-click" hover-hint="在浏览器中打开" />
+       </horizontal>
+     </horizontal>
+     <horizontal active="~profile-set" pref-width="90" pref-height="40" spacing="2">
+@@ -23,19 +23,19 @@
+       <vertical pref-width="40" pref-height="45" pad="2">
+         <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" size-delta-x="50" size-delta-y="45" >
+           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
+-            <text text="Global Player Ranking" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
++            <text text="全球玩家排名" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+             <text id="rank-text" text="#0" align="Left" size-delta-y="4" />
+           </vertical>
+           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
+-            <text text="Performance Points" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
++            <text text="表现点数（PP）" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+             <text id="pp-text" text="0pp" align="Left" size-delta-y="4" />
+           </vertical>
+           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
+-            <text text="Average Ranked Accuracy" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
++            <text text="排位谱面平均准确率" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+             <text id="ranked-acc-text" text="0%" align="Left" size-delta-y="4" />
+           </vertical>
+           <vertical vertical-fit="PreferredSize" pref-width="45" pref-height="10">
+-            <text text="Total Score" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
++            <text text="总分" align="Left" italics="false" bold="true" font-size="4.5" size-delta-y="5" />
+             <text id="total-score-text" text="0" align="Left" size-delta-y="4" />
+           </vertical>
+         </vertical>
+diff --git a/ScoreSaber/UI/Elements/Team/TeamHost.bsml b/ScoreSaber/UI/Elements/Team/TeamHost.bsml
+index da93a87..66b93f9 100644
+--- a/ScoreSaber/UI/Elements/Team/TeamHost.bsml
++++ b/ScoreSaber/UI/Elements/Team/TeamHost.bsml
+@@ -11,19 +11,19 @@
+               </vertical>
+               <horizontal child-align="UpperLeft" child-expand-width="false" spacing="1" size-delta-x="15" pref-width="15" size-delta-y="5" pref-height="5">
+                 <macro.if bool="discord">
+-                  <clickable-image active="~discord" src="ScoreSaber.Resources.discord.png" hover-hint="Opens In Browser" on-click="discord-clicked" preserve-aspect="true" />
++                  <clickable-image active="~discord" src="ScoreSaber.Resources.discord.png" hover-hint="在浏览器中打开" on-click="discord-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="github">
+-                  <clickable-image active="~github" src="ScoreSaber.Resources.github.png" hover-hint="Opens In Browser" on-click="github-clicked" preserve-aspect="true" />
++                  <clickable-image active="~github" src="ScoreSaber.Resources.github.png" hover-hint="在浏览器中打开" on-click="github-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="twitch">
+-                  <clickable-image active="~twitch" src="ScoreSaber.Resources.twitch.png" hover-hint="Opens In Browser" on-click="twitter-clicked" preserve-aspect="true" />
++                  <clickable-image active="~twitch" src="ScoreSaber.Resources.twitch.png" hover-hint="在浏览器中打开" on-click="twitter-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="twitter">
+-                  <clickable-image active="~twitter" src="ScoreSaber.Resources.twitter.png" hover-hint="Opens In Browser" on-click="twitch-clicked" preserve-aspect="true" />
++                  <clickable-image active="~twitter" src="ScoreSaber.Resources.twitter.png" hover-hint="在浏览器中打开" on-click="twitch-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="youtube">
+-                  <clickable-image active="~youtube" src="ScoreSaber.Resources.youtube.png" hover-hint="Opens In Browser" on-click="youtube-clicked" preserve-aspect="true" />
++                  <clickable-image active="~youtube" src="ScoreSaber.Resources.youtube.png" hover-hint="在浏览器中打开" on-click="youtube-clicked" preserve-aspect="true" />
+                 </macro.if>
+               </horizontal>
+             </vertical>
+@@ -45,19 +45,19 @@
+               </vertical>
+               <horizontal child-align="UpperLeft" child-expand-width="false" spacing="1" size-delta-x="15" pref-width="15" size-delta-y="5" pref-height="5">
+                 <macro.if bool="discord">
+-                  <clickable-image active="~discord" src="ScoreSaber.Resources.discord.png" hover-hint="Opens In Browser" on-click="discord-clicked" preserve-aspect="true" />
++                  <clickable-image active="~discord" src="ScoreSaber.Resources.discord.png" hover-hint="在浏览器中打开" on-click="discord-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="github">
+-                  <clickable-image active="~github" src="ScoreSaber.Resources.github.png" hover-hint="Opens In Browser" on-click="github-clicked" preserve-aspect="true" />
++                  <clickable-image active="~github" src="ScoreSaber.Resources.github.png" hover-hint="在浏览器中打开" on-click="github-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="twitch">
+-                  <clickable-image active="~twitch" src="ScoreSaber.Resources.twitch.png" hover-hint="Opens In Browser" on-click="twitter-clicked" preserve-aspect="true" />
++                  <clickable-image active="~twitch" src="ScoreSaber.Resources.twitch.png" hover-hint="在浏览器中打开" on-click="twitter-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="twitter">
+-                  <clickable-image active="~twitter" src="ScoreSaber.Resources.twitter.png" hover-hint="Opens In Browser" on-click="twitch-clicked" preserve-aspect="true" />
++                  <clickable-image active="~twitter" src="ScoreSaber.Resources.twitter.png" hover-hint="在浏览器中打开" on-click="twitch-clicked" preserve-aspect="true" />
+                 </macro.if>
+                 <macro.if bool="youtube">
+-                  <clickable-image active="~youtube" src="ScoreSaber.Resources.youtube.png" hover-hint="Opens In Browser" on-click="youtube-clicked" preserve-aspect="true" />
++                  <clickable-image active="~youtube" src="ScoreSaber.Resources.youtube.png" hover-hint="在浏览器中打开" on-click="youtube-clicked" preserve-aspect="true" />
+                 </macro.if>
+               </horizontal>
+             </vertical>
+diff --git a/ScoreSaber/UI/Leaderboard/PanelView.bsml b/ScoreSaber/UI/Leaderboard/PanelView.bsml
+index 6328c40..5a8a5c7 100644
+--- a/ScoreSaber/UI/Leaderboard/PanelView.bsml
++++ b/ScoreSaber/UI/Leaderboard/PanelView.bsml
+@@ -1,18 +1,18 @@
+ ﻿<bg xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+   <horizontal id="prompt-root" pref-width="87" anchor-pos-y="10.3" pref-height="7" horizontal-fit="PreferredSize" child-align="UpperLeft" child-expand-width="false" spacing="1">
+-    <text id="prompt-text" text="Uploading..." anchor-pos-x="0" anchor-pos-y="10" align="BottomLeft" italics="true" />
++    <text id="prompt-text" text="上传中…" anchor-pos-x="0" anchor-pos-y="10" align="BottomLeft" italics="true" />
+     <loading-indicator id="prompt-loader" active="~prompt-loader-active" preserve-aspect="true" pref-width="4" pref-height="4" />
+   </horizontal>
+   <horizontal id="container" pref-width="91" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" spacing="4" bg="round-rect-panel" bg-color="#0078B9" pad="2">
+     <vertical pref-width="10" pref-height="10">
+-      <clickable-image id="scoresaber-logo" src="ScoreSaber.Resources.logo.png" on-click="clicked-logo" preserve-aspect="true" pref-width="10" pref-height="10" hover-hint="Opens the ScoreSaber main menu" />
++      <clickable-image id="scoresaber-logo" src="ScoreSaber.Resources.logo.png" on-click="clicked-logo" preserve-aspect="true" pref-width="10" pref-height="10" hover-hint="打开 ScoreSaber 主界面" />
+     </vertical>
+     <vertical pref-width="0.5" pref-height="10">
+       <image id="separator" src="ScoreSaber.Resources.pixel.png" pref-width="0.5" pref-height="10" size-delta-x="0.5" size-delta-y="10" />
+     </vertical>
+     <vertical active="~is-loaded" pref-width="60" pref-height="10" spacing="-1">
+       <clickable-text text="~global-leaderboard-ranking" on-click="clicked-ranking" font-size="3.5" overflow-mode="Ellipsis" italics="true" align="Left" />
+-      <clickable-text text="~leaderboard-ranked-status" on-click="clicked-status" font-size="3.5" overflow-mode="Ellipsis" italics="true" align="Left" hover-hint="Opens in browser" />
++      <clickable-text text="~leaderboard-ranked-status" on-click="clicked-status" font-size="3.5" overflow-mode="Ellipsis" italics="true" align="Left" hover-hint="在浏览器中打开" />
+     </vertical>
+     <horizontal active="~is-loading" pref-width="60" pref-height="10">
+       <vertical pref-width="60" pref-height="10">
+@@ -20,7 +20,7 @@
+       </vertical>
+     </horizontal>
+     <vertical preferred-width="6" anchor-pos-x="35">
+-      <clickable-image src="#SettingsIcon" on-click="clicked-settings" preserve-aspect="true" size-delta-x="6" size-delta-y="6" pref-width="6" pref-height="6" hover-hint="Opens the ScoreSaber settings menu"/>
++      <clickable-image src="#SettingsIcon" on-click="clicked-settings" preserve-aspect="true" size-delta-x="6" size-delta-y="6" pref-width="6" pref-height="6" hover-hint="打开 ScoreSaber 设置"/>
+     </vertical>
+   </horizontal>
+ </bg>
+\ No newline at end of file
+diff --git a/ScoreSaber/UI/Leaderboard/PanelView.cs b/ScoreSaber/UI/Leaderboard/PanelView.cs
+index 5e834ff..511694b 100644
+--- a/ScoreSaber/UI/Leaderboard/PanelView.cs
++++ b/ScoreSaber/UI/Leaderboard/PanelView.cs
+@@ -44,7 +44,7 @@ namespace ScoreSaber.UI.Leaderboard {
+         [UIComponent("prompt-loader")]
+         protected readonly ImageView _promptLoader = null;
+ 
+-        private string _globalLeaderboardRanking = "<b><color=#FFDE1A>Global Ranking: </color></b> Loading...";
++        private string _globalLeaderboardRanking = "<b><color=#FFDE1A>全球排名：</color></b> 加载中…";
+         [UIValue("global-leaderboard-ranking")]
+         protected string globalLeaderboardRanking {
+             get => _globalLeaderboardRanking;
+@@ -54,12 +54,12 @@ namespace ScoreSaber.UI.Leaderboard {
+             }
+         }
+ 
+-        private string _leaderboardRankedStatus = "<b><color=#FFDE1A>Ranked Status:</color></b> Loading...";
++        private string _leaderboardRankedStatus = "<b><color=#FFDE1A>排位状态：</color></b> 加载中…";
+         [UIValue("leaderboard-ranked-status")]
+         protected string leaderboardRankedStatus {
+             get => _leaderboardRankedStatus;
+             set {
+-                _leaderboardRankedStatus = $"<b><color=#FFDE1A>Ranked Status:</color></b> {value}";
++                _leaderboardRankedStatus = $"<b><color=#FFDE1A>排位状态：</color></b> {value}";
+                 NotifyPropertyChanged();
+             }
+         }
+@@ -267,7 +267,7 @@ namespace ScoreSaber.UI.Leaderboard {
+         public void SetGlobalRanking(string globalRanking, bool withPrefix = true) {
+ 
+             if (withPrefix) {
+-                globalLeaderboardRanking = $"<b><color=#FFDE1A>Global Ranking: </color></b>{globalRanking}";
++                globalLeaderboardRanking = $"<b><color=#FFDE1A>全球排名：</color></b>{globalRanking}";
+             } else {
+                 globalLeaderboardRanking = globalRanking;
+             }
+@@ -388,19 +388,19 @@ namespace ScoreSaber.UI.Leaderboard {
+                 if (Plugin.Settings.showLocalPlayerRank) {
+                     SetGlobalRanking($"#{string.Format("{0:n0}", _currentPlayerInfo.rank)}<size=75%> (<color=#6772E5>{string.Format("{0:n0}", _currentPlayerInfo.pp)}pp</color>)");
+                 } else {
+-                    SetGlobalRanking("Hidden");
++                    SetGlobalRanking("已隐藏");
+                 }
+                 Loaded(true);
+             } catch (HttpErrorException ex) {
+                 if (ex.isScoreSaberError) {
+                     if (ex.scoreSaberError.errorMessage == "Player not found") {
+-                        SetGlobalRanking("Welcome to ScoreSaber! Set a score to create a profile", false);
++                        SetGlobalRanking("欢迎使用 ScoreSaber！完成一次成绩即可创建个人资料", false);
+                     } else {
+-                        SetGlobalRanking($"Failed to load player ranking: {ex.scoreSaberError.errorMessage}", false);
++                        SetGlobalRanking($"加载玩家排名失败：{ex.scoreSaberError.errorMessage}", false);
+                     }
+                 } else {
+                     SetGlobalRanking("", false);
+-                    SetPromptError("Failed to update local player ranking", false, 1.5f);
++                    SetPromptError("更新本地玩家排名失败", false, 1.5f);
+                     Plugin.Log.Error("Failed to update local player ranking " + ex.ToString());
+                 }
+             }
+diff --git a/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.bsml b/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.bsml
+index 8ef9a94..a3ff5e1 100644
+--- a/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.bsml
++++ b/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.bsml
+@@ -7,7 +7,7 @@
+ 	</bg>
+ 
+ 
+-  <button-with-icon icon="ScoreSaber.Resources.replay.png" id="buttonPPv3Replay" active="false" on-click="PPv3-replay-click" hover-hint="Watch PPv3 Replay" pref-width="15" pref-height="13" anchor-max-x=".5" anchor-max-y=".5" anchor-min-x=".5" anchor-min-y=".5" anchor-pos-x="17" anchor-pos-y="36"/>
++  <button-with-icon icon="ScoreSaber.Resources.replay.png" id="buttonPPv3Replay" active="false" on-click="PPv3-replay-click" hover-hint="观看 PPv3 回放" pref-width="15" pref-height="13" anchor-max-x=".5" anchor-max-y=".5" anchor-min-x=".5" anchor-min-y=".5" anchor-pos-x="17" anchor-pos-y="36"/>
+ 
+ 	<!-- Profile Pictures -->
+ 	<vertical anchor-pos-x="-21"
+@@ -46,8 +46,8 @@
+ 						</horizontal>
+ 					</vertical>
+ 					<horizontal pref-width="12" pref-height="5.5">
+-						<button-with-icon active="true" icon="ScoreSaber.Resources.user.png" id="show-profile-button" hover-hint="View Profile" pref-width="15" pref-height="13" on-click="show-profile-click" />
+-						<button-with-icon active="true" icon="ScoreSaber.Resources.replay.png" id="watch-replay-button" hover-hint="Watch Replay" pref-width="15" pref-height="13" interactable="false" on-click="replay-click" />
++						<button-with-icon active="true" icon="ScoreSaber.Resources.user.png" id="show-profile-button" hover-hint="查看玩家资料" pref-width="15" pref-height="13" on-click="show-profile-click" />
++						<button-with-icon active="true" icon="ScoreSaber.Resources.replay.png" id="watch-replay-button" hover-hint="观看回放" pref-width="15" pref-height="13" interactable="false" on-click="replay-click" />
+ 					</horizontal>
+ 				</horizontal>
+ 				<image src="ScoreSaber.Resources.pixel.png" size-delta-x="48" pref-height="0.4" />
+diff --git a/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.cs b/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.cs
+index f786e4a..45ad629 100644
+--- a/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.cs
++++ b/ScoreSaber/UI/Leaderboard/ScoreSaberLeaderboardViewController.cs
+@@ -87,7 +87,7 @@ namespace ScoreSaber.UI.Leaderboard {
+             set {
+                 if (!_isOST && value == true) {
+                     ByeImages();
+-                    _panelView.SetRankedStatus("N/A (Not Custom Song)");
++                    _panelView.SetRankedStatus("暂无（非自定义歌曲）");
+                 }
+                 _isOST = value;
+             }
+@@ -265,7 +265,7 @@ namespace ScoreSaber.UI.Leaderboard {
+                 cancellationToken = new CancellationTokenSource();
+ 
+                 if (_playerService.loginStatus == PlayerService.LoginStatus.Error) {
+-                    SetErrorState(tableView, loadingControl, null, null, "ScoreSaber authentication failed, please restart Beat Saber", false);
++                    SetErrorState(tableView, loadingControl, null, null, "ScoreSaber 认证失败，请重启 Beat Saber", false);
+                     ByeImages();
+                     return;
+                 }
+@@ -289,7 +289,7 @@ namespace ScoreSaber.UI.Leaderboard {
+                     int playerScoreIndex = GetPlayerScoreIndex(leaderboardData);
+                     if (leaderboardTableScoreData.Count != 0) {
+                         if (scope == PlatformLeaderboardsModel.ScoresScope.AroundPlayer && playerScoreIndex == -1 && !_filterAroundCountry) {
+-                            SetErrorState(tableView, loadingControl, null, null, "You haven't set a score on this leaderboard");
++                            SetErrorState(tableView, loadingControl, null, null, "你尚未在此排行榜上留下成绩");
+                         } else {
+                             tableView.SetScores(leaderboardTableScoreData, playerScoreIndex);
+                             for (int i = 0; i < leaderboardTableScoreData.Count; i++) {
+@@ -303,9 +303,9 @@ namespace ScoreSaber.UI.Leaderboard {
+                         }
+                     } else {
+                         if (leaderboardPage > 1) {
+-                            SetErrorState(tableView, loadingControl, null, null, "No scores on this page");
++                            SetErrorState(tableView, loadingControl, null, null, "此页没有成绩");
+                         } else {
+-                            SetErrorState(tableView, loadingControl, null, null, "No scores on this leaderboard, be the first!");
++                            SetErrorState(tableView, loadingControl, null, null, "此排行榜还没有成绩，快来抢占首杀！");
+                         }
+                         ByeImages();
+                     }
+@@ -320,21 +320,21 @@ namespace ScoreSaber.UI.Leaderboard {
+         private void SetRankedStatus(LeaderboardInfo leaderboardInfo) {
+             if (leaderboardInfo.ranked) {
+                 if (leaderboardInfo.positiveModifiers) {
+-                    _panelView.SetRankedStatus("Ranked (DA = +0.02, GN +0.04)");
++                    _panelView.SetRankedStatus("已排位（DA +0.02，GN +0.04）");
+                 } else {
+-                    _panelView.SetRankedStatus("Ranked (modifiers disabled)");
++                    _panelView.SetRankedStatus("已排位（禁用修改器）");
+                 }
+                 return;
+             }
+             if (leaderboardInfo.qualified) {
+-                _panelView.SetRankedStatus("Qualified");
++                _panelView.SetRankedStatus("候选");
+                 return;
+             }
+             if (leaderboardInfo.loved) {
+-                _panelView.SetRankedStatus("Loved");
++                _panelView.SetRankedStatus("喜爱");
+                 return;
+             }
+-            _panelView.SetRankedStatus("Unranked");
++            _panelView.SetRankedStatus("未排位");
+         }
+ 
+         public int GetPlayerScoreIndex(LeaderboardMap leaderboardMap) {
+@@ -346,11 +346,11 @@ namespace ScoreSaber.UI.Leaderboard {
+             return -1;
+         }
+ 
+-        private void SetErrorState(LeaderboardTableView tableView, LoadingControl loadingControl, HttpErrorException httpErrorException = null, Exception exception = null, string errorText = "Failed to load leaderboard, score won't upload", bool showRefreshButton = true) {
++        private void SetErrorState(LeaderboardTableView tableView, LoadingControl loadingControl, HttpErrorException httpErrorException = null, Exception exception = null, string errorText = "加载排行榜失败，本次成绩不会上传", bool showRefreshButton = true) {
+ 
+             if (httpErrorException != null) {
+                 if (httpErrorException.isNetworkError) {
+-                    errorText = "Failed to load leaderboard due to a network error, score won't upload";
++                    errorText = "网络错误导致排行榜加载失败，本次成绩不会上传";
+                     _leaderboardService.currentLoadedLeaderboard = null;
+                 }
+                 if (httpErrorException.isScoreSaberError) {
+@@ -431,13 +431,13 @@ namespace ScoreSaber.UI.Leaderboard {
+             _replayDownloading = true;
+ 
+             try {
+-                _panelView.SetPromptInfo("Downloading Replay...", true);
++                _panelView.SetPromptInfo("正在下载回放…", true);
+                 byte[] replay = await _playerService.GetReplayData(score.parent.beatmapLevel, score.parent.beatmapKey, score.parent.leaderboardInfo.id, score);
+-                _panelView.SetPromptInfo("Replay downloaded! Unpacking...", true);
++                _panelView.SetPromptInfo("回放已下载！正在解压…", true);
+                 await _replayLoader.Load(replay, score.parent.beatmapLevel, score.parent.beatmapKey, score.gameplayModifiers, score.score.leaderboardPlayerInfo.name);
+-                _panelView.SetPromptSuccess("Replay Started!", false, 1f);
++                _panelView.SetPromptSuccess("回放已开始！", false, 1f);
+             } catch (ReplayVersionException ex) {
+-                _panelView.SetPromptError("Unsupported replay version", false);
++                _panelView.SetPromptError("不支持的回放版本", false);
+                 Plugin.Log.Error($"Failed to start replay (unsupported version): {ex}");
+             } catch (Exception ex) {
+                 _panelView.SetPromptError("Failed to start replay! Error written to log.", false);
+@@ -489,9 +489,9 @@ namespace ScoreSaber.UI.Leaderboard {
+                 if (File.Exists(ppv3ReplayPath)) {
+                     byte[] replay = File.ReadAllBytes(ppv3ReplayPath);
+                     if (replay != null) {
+-                        SetPanelViewPromptInfo("Replay loaded! Unpacking...", true);
++                        SetPanelViewPromptInfo("回放已加载！正在解压…", true);
+                         await Shared.replayLoader.Load(replay, _currentPPv3ScoreData.level, new GameplayModifiers(), "PPv3");
+-                        SetPanelViewPromptSuccess("Replay Started!", false, 1f);
++                        SetPanelViewPromptSuccess("回放已开始！", false, 1f);
+                         buttonPPv3Replay.interactable = true;
+                     }
+                 }
+diff --git a/ScoreSaber/UI/Main/ScoreSaberFlowCoordinator.cs b/ScoreSaber/UI/Main/ScoreSaberFlowCoordinator.cs
+index a1cca23..b13e676 100644
+--- a/ScoreSaber/UI/Main/ScoreSaberFlowCoordinator.cs
++++ b/ScoreSaber/UI/Main/ScoreSaberFlowCoordinator.cs
+@@ -17,7 +17,7 @@ namespace ScoreSaber.UI.Main
+         protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
+ 
+             if (firstActivation) {
+-                SetTitle("ScoreSaber");
++                SetTitle("ScoreSaber 排行榜");
+                 showBackButton = true;
+                 ProvideInitialViewControllers(_globalViewController, _teamViewController, _faqViewController);
+             }
+diff --git a/ScoreSaber/UI/Main/Settings/ScoreSaberSettingsFlowCoordinator.cs b/ScoreSaber/UI/Main/Settings/ScoreSaberSettingsFlowCoordinator.cs
+index a6fdfe2..d004014 100644
+--- a/ScoreSaber/UI/Main/Settings/ScoreSaberSettingsFlowCoordinator.cs
++++ b/ScoreSaber/UI/Main/Settings/ScoreSaberSettingsFlowCoordinator.cs
+@@ -23,7 +23,7 @@ namespace ScoreSaber.UI.Main {
+         protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
+ 
+             if (firstActivation) {
+-                SetTitle("ScoreSaber Settings");
++                SetTitle("ScoreSaber 设置");
+                 showBackButton = true;
+                 ProvideInitialViewControllers(_mainSettingsHandlerViewController);
+             }
+@@ -48,7 +48,7 @@ namespace ScoreSaber.UI.Main {
+             if (Plugin.Settings.showLocalPlayerRank) {
+                 _panelView.SetGlobalRanking($"#{string.Format("{0:n0}", _panelView._currentPlayerInfo.rank)}<size=75%> (<color=#6772E5>{string.Format("{0:n0}", _panelView._currentPlayerInfo.pp)}pp</color>)");
+             } else {
+-                _panelView.SetGlobalRanking("Hidden");
++                _panelView.SetGlobalRanking("已隐藏");
+             }
+         }
+ 
+diff --git a/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.bsml b/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.bsml
+index 53d9b74..0e0d4ba 100644
+--- a/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.bsml
++++ b/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.bsml
+@@ -1,33 +1,33 @@
+ ﻿<bg xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<tab-selector tab-tag='tabs'/>
+ 	<horizontal preferred-width='100' preferred-height='58' pad-top='8'>
+-		<tab tab-name='Leaderboard' tags='tabs'>
++		<tab tab-name='排行榜' tags='tabs'>
+ 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
+-				<toggle-setting text='Show Score PP' id='showScorePPSetting' value='showScorePP' bind-value='true' apply-on-change='true' />
+-				<toggle-setting text='Show Local Player Rank' id='showLocalPlayerRankSetting' value='showLocalPlayerRank' bind-value='true' apply-on-change='true' />
+-				<toggle-setting text='Hide NA Scores' id='hideNAScoresSetting' value='hideNAScores' bind-value='true' apply-on-change='true' />
+-				<dropdown-list-setting preferred-width='30' text="Location Filter" options="locationFilerOptions" value="locationFilterMode" bind-value='true' apply-on-change='true'/>
++				<toggle-setting text='显示谱面 PP' id='showScorePPSetting' value='showScorePP' bind-value='true' apply-on-change='true' />
++				<toggle-setting text='显示本地玩家排名' id='showLocalPlayerRankSetting' value='showLocalPlayerRank' bind-value='true' apply-on-change='true' />
++				<toggle-setting text='隐藏不可用成绩' id='hideNAScoresSetting' value='hideNAScores' bind-value='true' apply-on-change='true' />
++				<dropdown-list-setting preferred-width='30' text="地区筛选" options="locationFilerOptions" value="locationFilterMode" bind-value='true' apply-on-change='true'/>
+ 			</modifier-container>
+ 		</tab>
+-		<tab tab-name='Replays' tags='tabs'>
++		<tab tab-name='回放' tags='tabs'>
+ 			<vertical>
+ 				<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
+-					<toggle-setting  text='Save Local Replays' id='saveLocalReplaysSetting' value='saveLocalReplays' apply-on-change='true' />
+-          <toggle-setting  text='Camera smoothing' id='replayCameraSmoothingSetting' value='replayCameraSmoothing' apply-on-change='true' />
+-          <slider-setting  show-buttons='true' increment='0.1' min='60' max='120' text='Camera FOV' value='replayCameraFOV' apply-on-change='true' hover-hint='This only applies to the base game camera!' />
++					<toggle-setting  text='保存本地回放' id='saveLocalReplaysSetting' value='saveLocalReplays' apply-on-change='true' />
++          <toggle-setting  text='镜头平滑' id='replayCameraSmoothingSetting' value='replayCameraSmoothing' apply-on-change='true' />
++          <slider-setting  show-buttons='true' increment='0.1' min='60' max='120' text='镜头视野' value='replayCameraFOV' apply-on-change='true' hover-hint='仅对原版游戏镜头生效！' />
+ 				</modifier-container>
+ 				<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
+ 					<horizontal spacing='2'>
+-						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.1' min='-180' max='180'  text='X Rot' value='currentXValueRotation' bind-value='true' apply-on-change='true' />
+-						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.01' min='-10' max='10'  text='X Offset' value='currentXValueOffset' bind-value='true' apply-on-change='true' />
++						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.1' min='-180' max='180'  text='X 轴旋转' value='currentXValueRotation' bind-value='true' apply-on-change='true' />
++						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.01' min='-10' max='10'  text='X 轴偏移' value='currentXValueOffset' bind-value='true' apply-on-change='true' />
+ 					</horizontal>
+ 					<horizontal spacing='2'>
+-						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.1' min='-180' max='180'  text='Y Rot' value='currentYValueRotation' bind-value='true' apply-on-change='true' />
+-						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.01' min='-10' max='10'  text='Y Offset' value='currentYValueOffset' bind-value='true' apply-on-change='true' />
++						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.1' min='-180' max='180'  text='Y 轴旋转' value='currentYValueRotation' bind-value='true' apply-on-change='true' />
++						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.01' min='-10' max='10'  text='Y 轴偏移' value='currentYValueOffset' bind-value='true' apply-on-change='true' />
+ 					</horizontal>
+ 					<horizontal spacing='2'>
+-						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.1' min='-180' max='180'  text='Z Rot' value='currentZValueRotation' bind-value='true' apply-on-change='true' />
+-						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.01' min='-10' max='10'  text='Z Offset' value='currentZValueOffset' bind-value='true' apply-on-change='true' />
++						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.1' min='-180' max='180'  text='Z 轴旋转' value='currentZValueRotation' bind-value='true' apply-on-change='true' />
++						<slider-setting preferred-width='65' size-delta-x='65' show-buttons='true' increment='0.01' min='-10' max='10'  text='Z 轴偏移' value='currentZValueOffset' bind-value='true' apply-on-change='true' />
+ 					</horizontal>
+ 				</modifier-container>
+ 			</vertical>
+diff --git a/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.cs b/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.cs
+index 0725afd..07c1953 100644
+--- a/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.cs
++++ b/ScoreSaber/UI/Main/Settings/ViewControllers/MainSettingsViewController.cs
+@@ -32,8 +32,8 @@ namespace ScoreSaber.UI.Main.Settings.ViewControllers {
+ 
+         [UIValue("locationFilterMode")]
+         public string LocationFilterMode {
+-            get => Plugin.Settings.locationFilterMode;
+-            set => Plugin.Settings.locationFilterMode = value;
++            get => Plugin.Settings.locationFilterMode == "Country" ? "国家/地区" : "大区";
++            set => Plugin.Settings.locationFilterMode = value == "国家/地区" ? "Country" : "Region";
+         }
+ 
+         [UIValue("enableCountryLeaderboards")]
+@@ -44,8 +44,8 @@ namespace ScoreSaber.UI.Main.Settings.ViewControllers {
+ 
+         [UIValue("locationFilerOptions")]
+         public List<object> LocationFilterOptions = new object[] {
+-            "Country",
+-            "Region",
++            "国家/地区",
++            "大区",
+         }.ToList();
+ 
+         // REPLAY SETTINGS
+diff --git a/ScoreSaber/UI/Main/ViewControllers/FAQViewController.bsml b/ScoreSaber/UI/Main/ViewControllers/FAQViewController.bsml
+index 2f51db5..6566880 100644
+--- a/ScoreSaber/UI/Main/ViewControllers/FAQViewController.bsml
++++ b/ScoreSaber/UI/Main/ViewControllers/FAQViewController.bsml
+@@ -1,7 +1,7 @@
+ ﻿<bg horizontal-fit="PreferredSize" vertical-fit="PreferredSize" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+   <vertical horizontal-fit="PreferredSize" vertical-fit="PreferredSize" spacing="2">
+     <horizontal bg="panel-top" horizontal-fit="PreferredSize" pref-width="85">
+-      <text text="Links" align="Center" font-size="7" />
++      <text text="链接" align="Center" font-size="7" />
+     </horizontal>
+ 
+     <horizontal pref-width="90" horizontal-fit="PreferredSize" vertical-fit="PreferredSize">
+@@ -17,7 +17,7 @@
+       <vertical pref-width="40" pref-height="60" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" bg="round-rect-panel" bg-color="purple" pad="4">
+         <text text="BSMG" font-size="6.5" align="Center" bold="true" italics="true" />
+         <button active="true" text="Discord" on-click="bsmg-discord-clicked" pref-width="20" />
+-        <button active="true" text="Wiki" on-click="bsmg-wiki-clicked" pref-width="20" />
++        <button active="true" text="维基" on-click="bsmg-wiki-clicked" pref-width="20" />
+         <button active="true" text="Patreon 💕" on-click="bsmg-patreon-clicked" pref-width="23" />
+         <vertical vertical-fit="PreferredSize" horizontal-fit="PreferredSize" pad="2">
+           <clickable-image id="bsmg-image" pref-width="20" pref-height="20" preserve-aspect="true" src="~bsmg-image" on-click="bsmg-image-clicked" highlight-color="white" />
+diff --git a/ScoreSaber/UI/Main/ViewControllers/GlobalViewController.bsml b/ScoreSaber/UI/Main/ViewControllers/GlobalViewController.bsml
+index 47027af..61d50d0 100644
+--- a/ScoreSaber/UI/Main/ViewControllers/GlobalViewController.bsml
++++ b/ScoreSaber/UI/Main/ViewControllers/GlobalViewController.bsml
+@@ -1,7 +1,7 @@
+ ﻿<vertical pref-width="120" spacing="2" child-control-height="false" child-align="MiddleCenter" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+ 
+   <horizontal bg="panel-top" horizontal-fit="PreferredSize" pref-width="120">
+-    <clickable-text text="Global Leaderboards" on-click="global-click" hover-hint="Opens the global leaderboard in your browser" align="Center" font-size="7" />
++    <clickable-text text="全球排行榜" on-click="global-click" hover-hint="在浏览器中打开全球排行榜" align="Center" font-size="7" />
+     <button active="true" id="faq-button" ignore-layout="true" text="?" pref-width="10" pref-height="8.5" event-click="show-faq" anchor-pos-x="0" anchor-pos-y="0" anchor-min-x="0.94" anchor-max-x="0.94" anchor-min-y="0.5" anchor-max-y="0.5" />
+   </horizontal>
+ 
+@@ -10,10 +10,10 @@
+ 
+       <page-button id="up-button" dir="Up" anchor-pos-y="25" on-click="global-up"/>
+       <vertical bg="round-rect-panel" bg-color="grey" pref-width="9" pad="1">
+-        <clickable-image id="global-scope" src="#GlobalIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="global-scope-click" hover-hint="Global" />
+-        <clickable-image id="player-scope" src="#PlayerIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="player-scope-click" hover-hint="Around You" />
+-        <clickable-image id="friends-scope" src="#FriendsIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="friends-scope-click" hover-hint="Friends" />
+-        <clickable-image id="location-scope" src="ScoreSaber.Resources.country.png" pref-width="4" pref-height="4" on-click="location-scope-click" preserve-aspect="true" hover-hint="Country" />
++        <clickable-image id="global-scope" src="#GlobalIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="global-scope-click" hover-hint="全球" />
++        <clickable-image id="player-scope" src="#PlayerIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="player-scope-click" hover-hint="附近玩家" />
++        <clickable-image id="friends-scope" src="#FriendsIcon" pref-width="4" pref-height="4" preserve-aspect="true" on-click="friends-scope-click" hover-hint="好友" />
++        <clickable-image id="location-scope" src="ScoreSaber.Resources.country.png" pref-width="4" pref-height="4" on-click="location-scope-click" preserve-aspect="true" hover-hint="国家/地区" />
+       </vertical>
+ 
+       <page-button id="down-button" dir="Down" anchor-pos-y="-25" on-click="global-down"/>
+@@ -39,13 +39,13 @@
+ 
+   <modal show-event="show-faq" hide-event="hide-faq" size-delta-x="80" size-delta-y="60" clickerino-offerino-closerino="true" >
+     <vertical pref-width="80" pref-height="60" horizontal-fit="PreferredSize" vertical-fit="PreferredSize" pad="2">
+-      <text text="What is &#60;color=#555EBC&#62;PP&#60;/color&#62;?" bold="true" word-wrapping="true" />
+-      <text text="Performance Points (&#60;color=#6772E5&#62;PP&#60;/color&#62;) are earned through playing ranked maps. Harder maps and higher scores will increase the amount of &#60;color=#6772E5&#62;PP&#60;/color&#62; you receive from beating a map. Performance Points determine your rank on the ScoreSaber global leaderboards, the more &#60;color=#6772E5&#62;PP&#60;/color&#62; you have the higher your rank will be." font-size="2.5" word-wrapping="true" />
+-      <text text="How Does Ranking Work? " bold="true" word-wrapping="true" />
+-      <text text="Ranked maps are maps passed through a ranking system that judges maps to make sure they are objectively fair. The Ranking Team votes based on the Ranking Criteria, a document that goes over the rules a map must follow to be ranked. The Quality Assurance Team votes to either speed up or slow down maps in queue based on whether the map meets their quality standards, however they cannot fully block a map that meets the criteria from being ranked." font-size="2.5" word-wrapping="true" />
++      <text text="什么是 &#60;color=#555EBC&#62;PP&#60;/color&#62;？" bold="true" word-wrapping="true" />
++      <text text="表现点数（&#60;color=#6772E5&#62;PP&#60;/color&#62;）通过游玩排位谱面获得。谱面越难、成绩越高，通关后获得的 &#60;color=#6772E5&#62;PP&#60;/color&#62; 就越多。PP 决定你在 ScoreSaber 全球排行榜上的名次，PP 越高排名越靠前。" font-size="2.5" word-wrapping="true" />
++      <text text="排位是如何评定的？ " bold="true" word-wrapping="true" />
++      <text text="排位谱面是经过排名审核系统判定为客观公平的谱面。排名团队依据《排位标准》（Ranking Criteria）投票，其中规定了谱面进入排位必须遵循的规则。质量保证团队会根据谱面是否符合质量标准投票，决定加快或放慢其排队进度，但无法阻止符合标准的谱面进入排位。" font-size="2.5" word-wrapping="true" />
+       <horizontal>
+-        <button active="true" id="dismiss-button" text="Dismiss" italics="false" event-click="hide-faq" pref-width="35" pref-height="8" />
+-        <button active="true" id="more-info-button" text="More Info" italics="false" hover-hint="Opens in browser" pref-width="35" pref-height="8" event-click="hide-faq" on-click="more-info-click" />
++        <button active="true" id="dismiss-button" text="关闭" italics="false" event-click="hide-faq" pref-width="35" pref-height="8" />
++        <button active="true" id="more-info-button" text="更多信息" italics="false" hover-hint="在浏览器中打开" pref-width="35" pref-height="8" event-click="hide-faq" on-click="more-info-click" />
+       </horizontal>
+     </vertical>
+   </modal>
+diff --git a/ScoreSaber/UI/Main/ViewControllers/TeamViewController.bsml b/ScoreSaber/UI/Main/ViewControllers/TeamViewController.bsml
+index e342841..4b69f51 100644
+--- a/ScoreSaber/UI/Main/ViewControllers/TeamViewController.bsml
++++ b/ScoreSaber/UI/Main/ViewControllers/TeamViewController.bsml
+@@ -1,7 +1,7 @@
+ ﻿<bg xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+   <vertical child-control-height="false">
+     <horizontal bg="panel-top" horizontal-fit="PreferredSize" pad-left="20" pad-right="20">
+-      <text text="Team And Contributors" align="Center" font-size="7"/>
++      <text text="团队与贡献者" align="Center" font-size="7"/>
+     </horizontal>
+   </vertical>
+   <tab-selector id="tab-selector" tab-tag="team-tab" anchor-pos-y="-10" size-delta-x="30" size-delta-y="11.3" />
+diff --git a/ScoreSaber/UI/Main/ViewControllers/TeamViewController.cs b/ScoreSaber/UI/Main/ViewControllers/TeamViewController.cs
+index 12da88b..3109aab 100644
+--- a/ScoreSaber/UI/Main/ViewControllers/TeamViewController.cs
++++ b/ScoreSaber/UI/Main/ViewControllers/TeamViewController.cs
+@@ -34,10 +34,7 @@ namespace ScoreSaber.UI.Main.ViewControllers
+                 var team = await GetTeam();
+ 
+                 foreach (KeyValuePair<TeamType, List<TeamMember>> member in team.TeamMembers) {
+-                    string teamName = member.Key.ToString();
+-                    if (teamName == "RT") {
+-                        teamName = "Ranking Team";
+-                    }
++                    string teamName = member.Key switch { TeamType.Backend => "后端开发", TeamType.Frontend => "前端开发", TeamType.Mod => "模组维护", TeamType.PPv3 => "PPv3 算法", TeamType.Admin => "管理组", TeamType.RT => "排名审核组", TeamType.NAT => "提名审核组", TeamType.QAT => "质量保证组", TeamType.CAT => "内容审核组", TeamType.CCT => "社区贡献组", _ => member.Key.ToString() };
+                     TeamHost host = TeamToProfileHost(member.Value, teamName);
+                     _teamHosts.Add(host);
+                 }
+diff --git a/ScoreSaber/UI/MenuButtonView.cs b/ScoreSaber/UI/MenuButtonView.cs
+index 0d51495..10e8090 100644
+--- a/ScoreSaber/UI/MenuButtonView.cs
++++ b/ScoreSaber/UI/MenuButtonView.cs
+@@ -19,7 +19,7 @@ namespace ScoreSaber.UI.ViewControllers {
+ 			_playerService = playerService;
+ 			_mainFlowCoordinator = mainFlowCoordinator;
+ 			_scoreSaberFlowCoordinator = scoreSaberFlowCoordinator;
+-			_menuButton = new MenuButton("ScoreSaber", "View the ScoreSaber Global Leaderboards, team members & more!", new Action(this.PresentScoreSaberFlow), true);
++			_menuButton = new MenuButton("ScoreSaber 排行榜", "查看 ScoreSaber 全球排行榜、团队成员等！", new Action(this.PresentScoreSaberFlow), true);
+ 		}
+ 
+ 		public void Initialize() {
+diff --git a/ScoreSaber/Util/CjkFontFallback.cs b/ScoreSaber/Util/CjkFontFallback.cs
+new file mode 100644
+index 0000000..d334946
+--- /dev/null
++++ b/ScoreSaber/Util/CjkFontFallback.cs
+@@ -0,0 +1,122 @@
++using BeatSaberMarkupLanguage;
++using BeatSaberMarkupLanguage.Util;
++using IPA.Utilities.Async;
++using System;
++using System.Linq;
++using System.Threading.Tasks;
++using TMPro;
++using IPALogger = IPA.Logging.Logger;
++
++namespace ScoreSaber.Util
++{
++    /// <summary>
++    /// 中文字体兜底：BSML 1.12.x 会移除游戏自带的中日韩 fallback 字体，
++    /// 这里在系统字体加载完成、主菜单出现后把 Windows 中文字体挂到 BSML 主字体上。
++    /// 任何一步失败只写日志，不抛异常、不影响插件加载。
++    /// </summary>
++    internal static class CjkFontFallback
++    {
++        private static readonly string[] CandidateFamilies = {
++            "Microsoft YaHei UI",
++            "Microsoft YaHei",
++            "Microsoft JhengHei UI",
++            "SimSun",
++        };
++
++        private const int MaxAttempts = 300;
++        private const int RetryDelayMs = 100;
++
++        private static IPALogger _log;
++
++        internal static void Init(IPALogger log)
++        {
++            _log = log;
++            Task.Run(ApplyWhenReadyAsync);
++        }
++
++        private static async Task ApplyWhenReadyAsync()
++        {
++            try
++            {
++                await FontManager.AsyncLoadSystemFonts();
++            }
++            catch (Exception ex)
++            {
++                _log?.Warn("CJK font fallback: 系统字体加载失败：" + ex.Message);
++                return;
++            }
++
++            try
++            {
++                await MainMenuAwaiter.WaitForMainMenuAsync();
++            }
++            catch (Exception ex)
++            {
++                _log?.Warn("CJK font fallback: 等待主菜单失败：" + ex.Message);
++                return;
++            }
++
++            for (int attempt = 0; attempt < MaxAttempts; attempt++)
++            {
++                try
++                {
++                    bool done = await UnityMainThreadTaskScheduler.Factory.StartNew(ApplyOnMainThread);
++                    if (done) return;
++                }
++                catch (Exception ex)
++                {
++                    _log?.Warn("CJK font fallback: 应用字体失败：" + ex.Message);
++                    return;
++                }
++
++                await Task.Delay(RetryDelayMs);
++            }
++
++            _log?.Warn("CJK font fallback: 超时仍未拿到 BSML 主字体，已放弃");
++        }
++
++        private static bool ApplyOnMainThread()
++        {
++            TMP_FontAsset mainFont = BeatSaberUI.MainTextFont;
++            if (mainFont == null)
++                return false;
++
++            var fallbacks = mainFont.fallbackFontAssetTable;
++            if (fallbacks == null)
++                return true;
++
++            int added = 0;
++            int existing = 0;
++            foreach (string family in CandidateFamilies)
++            {
++                try
++                {
++                    if (!FontManager.TryGetTMPFontByFamily(family, out TMP_FontAsset font) || font == null)
++                        continue;
++
++                    if (fallbacks.Any(x => x != null && x.name == font.name))
++                    {
++                        existing++;
++                        continue;
++                    }
++
++                    fallbacks.Add(font);
++                    added++;
++                }
++                catch (Exception ex)
++                {
++                    _log?.Warn("CJK font fallback: 加载字体 \"" + family + "\" 失败：" + ex.Message);
++                }
++            }
++
++            if (added > 0)
++                _log?.Info("CJK font fallback: 已挂载 " + added + " 个中文字体到 BSML 主字体");
++            else if (existing > 0)
++                _log?.Info("CJK font fallback: 中文字体已在 BSML 主字体 fallback 链中（" + existing + " 个），无需重复挂载");
++            else
++                _log?.Warn("CJK font fallback: 没有找到可用的中文字体（可能需要安装微软雅黑）");
++
++            return true;
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/ScoreSaber/manifest.json b/ScoreSaber/manifest.json
+index dc13f48..7b163bd 100644
+--- a/ScoreSaber/manifest.json
++++ b/ScoreSaber/manifest.json
+@@ -1,11 +1,11 @@
+ ﻿{
+   "$schema": "https://raw.githubusercontent.com/nike4613/ModSaber-MetadataFileSchema/master/Schema.json",
+-  "author": "Umbranox",
+-  "description": "Allows you to upload scores to an online leaderboard, earn PP from ranked maps and compare scores with others.",
++  "author": "Umbranox（汉化：super-lsp）",
++  "description": "将成绩上传到在线排行榜，从排位谱面获取 PP，并与其他玩家比较成绩。",
+   "gameVersion": "1.40.0",
+   "icon": "ScoreSaber.logo.png",
+   "id": "ScoreSaber",
+-  "name": "ScoreSaber",
++  "name": "ScoreSaber 排行榜",
+   "version": "3.3.17",
+   "dependsOn": {
+     "BSIPA": "^4.3.4",

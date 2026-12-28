@@ -23,7 +23,7 @@ namespace ScoreSaber.UI.Main {
         protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
 
             if (firstActivation) {
-                SetTitle("ScoreSaber Settings");
+                SetTitle("ScoreSaber 设置");
                 showBackButton = true;
                 ProvideInitialViewControllers(_mainSettingsHandlerViewController);
             }
@@ -48,7 +48,7 @@ namespace ScoreSaber.UI.Main {
             if (Plugin.Settings.showLocalPlayerRank) {
                 _panelView.SetGlobalRanking($"#{string.Format("{0:n0}", _panelView._currentPlayerInfo.rank)}<size=75%> (<color=#6772E5>{string.Format("{0:n0}", _panelView._currentPlayerInfo.pp)}pp</color>)");
             } else {
-                _panelView.SetGlobalRanking("Hidden");
+                _panelView.SetGlobalRanking("已隐藏");
             }
         }
 

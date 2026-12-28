@@ -56,7 +56,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
             set => _floatingScreen.SetRootViewController(value ? this : null, value ? AnimationType.In : AnimationType.Out);
         }
 
-        private string _playPauseText = "PAUSE";
+        private string _playPauseText = "暂停";
         [UIValue("play-pause-text")]
         public string playPauseText {
             get => _playPauseText;
@@ -66,7 +66,7 @@ namespace ScoreSaber.Core.ReplaySystem.UI
             }
         }
 
-        private string _loopText = "LOOP";
+        private string _loopText = "循环";
         [UIValue("loop-text")]
         public string loopText {
             get => _loopText;

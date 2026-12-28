@@ -49,19 +49,19 @@ namespace ScoreSaber.Core.ReplaySystem.UI
 
             if (!Plugin.Settings.hideReplayUI) {
                 _currentPosition = 0;
-                DrawLabel("Replay Controls -", header: true);
-                DrawLabel("Pause: Space");
-                DrawLabel("Seek: 1-9");
-                DrawLabel("Increase Time Scale: +");
-                DrawLabel("Decrease Time Scale: -");
-                DrawLabel("Hide Sabers: H");
-                DrawLabel("Hide Desktop Replay UI: C");
-                DrawLabel("Replay Player Status -", header: true);
-                DrawLabel($"Current Song Time: {string.Format("{0}:{1:00}", (int)_audioTimeSyncController.songTime / 60, _audioTimeSyncController.songTime % 60f)}");
-                DrawLabel($"Current Time Scale: {_audioTimeSyncController.timeScale:P0}");
-                DrawLabel($"Player's FPS: {_fps}");
-                DrawLabel($"Left Saber Speed: {_leftSaberSpeed}");
-                DrawLabel($"Right Saber Speed: {_rightSaberSpeed}");
+                DrawLabel("回放控制 -", header: true);
+                DrawLabel("暂停：空格");
+                DrawLabel("跳转：1-9");
+                DrawLabel("提高时间倍率：+");
+                DrawLabel("降低时间倍率：-");
+                DrawLabel("隐藏光剑：H");
+                DrawLabel("隐藏桌面回放界面：C");
+                DrawLabel("回放状态 -", header: true);
+                DrawLabel($"当前歌曲时间：{string.Format("{0}:{1:00}", (int)_audioTimeSyncController.songTime / 60, _audioTimeSyncController.songTime % 60f)}");
+                DrawLabel($"当前时间倍率：{_audioTimeSyncController.timeScale:P0}");
+                DrawLabel($"玩家帧率：{_fps}");
+                DrawLabel($"左剑速度：{_leftSaberSpeed}");
+                DrawLabel($"右剑速度：{_rightSaberSpeed}");
             }
         }
 

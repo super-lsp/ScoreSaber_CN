@@ -32,8 +32,8 @@ namespace ScoreSaber.UI.Main.Settings.ViewControllers {
 
         [UIValue("locationFilterMode")]
         public string LocationFilterMode {
-            get => Plugin.Settings.locationFilterMode;
-            set => Plugin.Settings.locationFilterMode = value;
+            get => Plugin.Settings.locationFilterMode == "Country" ? "国家/地区" : "大区";
+            set => Plugin.Settings.locationFilterMode = value == "国家/地区" ? "Country" : "Region";
         }
 
         [UIValue("enableCountryLeaderboards")]
@@ -44,8 +44,8 @@ namespace ScoreSaber.UI.Main.Settings.ViewControllers {
 
         [UIValue("locationFilerOptions")]
         public List<object> LocationFilterOptions = new object[] {
-            "Country",
-            "Region",
+            "国家/地区",
+            "大区",
         }.ToList();
 
         // REPLAY SETTINGS

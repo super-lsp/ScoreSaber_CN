@@ -49,6 +49,7 @@ namespace ScoreSaber {
             Log = logger;
             Instance = this;
             Metadata = metadata;
+            Util.CjkFontFallback.Init(logger);
 
             zenjector.UseLogger(logger);
             zenjector.Expose<ComboUIController>("Environment");

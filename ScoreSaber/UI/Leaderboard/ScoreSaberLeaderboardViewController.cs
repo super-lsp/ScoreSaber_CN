@@ -87,7 +87,7 @@ namespace ScoreSaber.UI.Leaderboard {
             set {
                 if (!_isOST && value == true) {
                     ByeImages();
-                    _panelView.SetRankedStatus("N/A (Not Custom Song)");
+                    _panelView.SetRankedStatus("暂无（非自定义歌曲）");
                 }
                 _isOST = value;
             }
@@ -265,7 +265,7 @@ namespace ScoreSaber.UI.Leaderboard {
                 cancellationToken = new CancellationTokenSource();
 
                 if (_playerService.loginStatus == PlayerService.LoginStatus.Error) {
-                    SetErrorState(tableView, loadingControl, null, null, "ScoreSaber authentication failed, please restart Beat Saber", false);
+                    SetErrorState(tableView, loadingControl, null, null, "ScoreSaber 认证失败，请重启 Beat Saber", false);
                     ByeImages();
                     return;
                 }
@@ -289,7 +289,7 @@ namespace ScoreSaber.UI.Leaderboard {
                     int playerScoreIndex = GetPlayerScoreIndex(leaderboardData);
                     if (leaderboardTableScoreData.Count != 0) {
                         if (scope == PlatformLeaderboardsModel.ScoresScope.AroundPlayer && playerScoreIndex == -1 && !_filterAroundCountry) {
-                            SetErrorState(tableView, loadingControl, null, null, "You haven't set a score on this leaderboard");
+                            SetErrorState(tableView, loadingControl, null, null, "你尚未在此排行榜上留下成绩");
                         } else {
                             tableView.SetScores(leaderboardTableScoreData, playerScoreIndex);
                             for (int i = 0; i < leaderboardTableScoreData.Count; i++) {
@@ -303,9 +303,9 @@ namespace ScoreSaber.UI.Leaderboard {
                         }
                     } else {
                         if (leaderboardPage > 1) {
-                            SetErrorState(tableView, loadingControl, null, null, "No scores on this page");
+                            SetErrorState(tableView, loadingControl, null, null, "此页没有成绩");
                         } else {
-                            SetErrorState(tableView, loadingControl, null, null, "No scores on this leaderboard, be the first!");
+                            SetErrorState(tableView, loadingControl, null, null, "此排行榜还没有成绩，快来抢占首杀！");
                         }
                         ByeImages();
                     }
@@ -320,21 +320,21 @@ namespace ScoreSaber.UI.Leaderboard {
         private void SetRankedStatus(LeaderboardInfo leaderboardInfo) {
             if (leaderboardInfo.ranked) {
                 if (leaderboardInfo.positiveModifiers) {
-                    _panelView.SetRankedStatus("Ranked (DA = +0.02, GN +0.04)");
+                    _panelView.SetRankedStatus("已排位（DA +0.02，GN +0.04）");
                 } else {
-                    _panelView.SetRankedStatus("Ranked (modifiers disabled)");
+                    _panelView.SetRankedStatus("已排位（禁用修改器）");
                 }
                 return;
             }
             if (leaderboardInfo.qualified) {
-                _panelView.SetRankedStatus("Qualified");
+                _panelView.SetRankedStatus("候选");
                 return;
             }
             if (leaderboardInfo.loved) {
-                _panelView.SetRankedStatus("Loved");
+                _panelView.SetRankedStatus("喜爱");
                 return;
             }
-            _panelView.SetRankedStatus("Unranked");
+            _panelView.SetRankedStatus("未排位");
         }
 
         public int GetPlayerScoreIndex(LeaderboardMap leaderboardMap) {
@@ -346,11 +346,11 @@ namespace ScoreSaber.UI.Leaderboard {
             return -1;
         }
 
-        private void SetErrorState(LeaderboardTableView tableView, LoadingControl loadingControl, HttpErrorException httpErrorException = null, Exception exception = null, string errorText = "Failed to load leaderboard, score won't upload", bool showRefreshButton = true) {
+        private void SetErrorState(LeaderboardTableView tableView, LoadingControl loadingControl, HttpErrorException httpErrorException = null, Exception exception = null, string errorText = "加载排行榜失败，本次成绩不会上传", bool showRefreshButton = true) {
 
             if (httpErrorException != null) {
                 if (httpErrorException.isNetworkError) {
-                    errorText = "Failed to load leaderboard due to a network error, score won't upload";
+                    errorText = "网络错误导致排行榜加载失败，本次成绩不会上传";
                     _leaderboardService.currentLoadedLeaderboard = null;
                 }
                 if (httpErrorException.isScoreSaberError) {
@@ -431,13 +431,13 @@ namespace ScoreSaber.UI.Leaderboard {
             _replayDownloading = true;
 
             try {
-                _panelView.SetPromptInfo("Downloading Replay...", true);
+                _panelView.SetPromptInfo("正在下载回放…", true);
                 byte[] replay = await _playerService.GetReplayData(score.parent.beatmapLevel, score.parent.beatmapKey, score.parent.leaderboardInfo.id, score);
-                _panelView.SetPromptInfo("Replay downloaded! Unpacking...", true);
+                _panelView.SetPromptInfo("回放已下载！正在解压…", true);
                 await _replayLoader.Load(replay, score.parent.beatmapLevel, score.parent.beatmapKey, score.gameplayModifiers, score.score.leaderboardPlayerInfo.name);
-                _panelView.SetPromptSuccess("Replay Started!", false, 1f);
+                _panelView.SetPromptSuccess("回放已开始！", false, 1f);
             } catch (ReplayVersionException ex) {
-                _panelView.SetPromptError("Unsupported replay version", false);
+                _panelView.SetPromptError("不支持的回放版本", false);
                 Plugin.Log.Error($"Failed to start replay (unsupported version): {ex}");
             } catch (Exception ex) {
                 _panelView.SetPromptError("Failed to start replay! Error written to log.", false);
@@ -489,9 +489,9 @@ namespace ScoreSaber.UI.Leaderboard {
                 if (File.Exists(ppv3ReplayPath)) {
                     byte[] replay = File.ReadAllBytes(ppv3ReplayPath);
                     if (replay != null) {
-                        SetPanelViewPromptInfo("Replay loaded! Unpacking...", true);
+                        SetPanelViewPromptInfo("回放已加载！正在解压…", true);
                         await Shared.replayLoader.Load(replay, _currentPPv3ScoreData.level, new GameplayModifiers(), "PPv3");
-                        SetPanelViewPromptSuccess("Replay Started!", false, 1f);
+                        SetPanelViewPromptSuccess("回放已开始！", false, 1f);
                         buttonPPv3Replay.interactable = true;
                     }
                 }
